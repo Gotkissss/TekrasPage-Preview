@@ -230,14 +230,14 @@ const others = services.filter((x) => x.slug !== service.slug);
   .fact dt { font: 600 .72rem/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #ffba9e; }
   .fact dd { margin-top: 5px; font-weight: 500; font-size: 1.02rem; }
   .service-nav { position: sticky; top: var(--header-height); z-index: 9; background: #f1dbce; border-bottom: 1px solid #d9bab0; }
-  .service-nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 23px; }
-  .service-nav a { position: relative; display: inline-flex; min-height: 52px; align-items: center; color: #622b37; font-weight: 600; }
+  .service-nav ul { display: flex; align-items: center; gap: 0 23px; overflow-x: auto; scrollbar-width: none; }
+  .service-nav a { position: relative; display: inline-flex; min-height: 52px; white-space: nowrap; align-items: center; color: #622b37; font-weight: 600; }
   .service-nav a::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; transform: scaleX(0); transition: transform 360ms var(--ease); }
   .service-nav a:is(:hover,:focus-visible,[aria-current])::after { transform: scaleX(1); }
   #alcance, #proceso, #entregables { scroll-margin-block-start: 55px; }
   @media (max-width: 400px) {
     .service-nav ul { gap: 0 12px; }
-    .service-nav a { font-size: .84rem; }
+    .service-nav a { font-size: .78rem; }
   }
   .scope-section { background: #fff7ee; }
   .h-section { font-size: clamp(2.5rem, 5.5vw, 5.75rem); font-weight: 500; line-height: .96; letter-spacing: -.064em; }
