@@ -193,6 +193,7 @@ const flow = {
 
 <style>
   .hero {
+    --focus-ring: #f5a3ac;
     overflow: clip;
     background: radial-gradient(ellipse at 76% 45%, #27151e, transparent 65%), #151014;
     color: #fff9f7;
@@ -286,6 +287,23 @@ const flow = {
   .flow-node { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--color-body); }
   .flow-node.brand .icon-tile { background: var(--color-brand); color: #fff; }
   .flow-line { position: relative; flex: 1; height: 2px; margin-bottom: 30px; background: var(--color-line); overflow: hidden; border-radius: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .appgate-card.is-visible .flow-line::after {
+      content: '';
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: var(--color-brand);
+      opacity: 0;
+      animation: access-flow 850ms 370ms var(--ease) both;
+    }
+    .appgate-card.is-visible .flow-line:nth-of-type(2)::after { animation-delay: 650ms; }
+    @keyframes access-flow {
+      0% { transform: translateX(-110%); }
+      35%, 65% { opacity: 1; }
+      100% { transform: translateX(230%); }
+    }
+  }
   .flow-checks { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-line); }
   .flow-checks li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-body); }
   .flow-checks :global(svg) { color: var(--color-brand); }

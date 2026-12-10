@@ -1,4 +1,4 @@
-﻿---
+---
 import Icon from './Icon.astro';
 import type { Service } from '../data/site';
 import { useTranslations } from '../i18n';
@@ -14,7 +14,7 @@ const { lang, t, path } = useTranslations(Astro.url);
   </div>
   <div class="details">
     <p>{service.summary[lang]}</p>
-    <ul aria-label={t.nav.services} role="list">
+    <ul role="list">
       {service.tags[lang].map((tag) => <li>{tag}</li>)}
     </ul>
   </div>

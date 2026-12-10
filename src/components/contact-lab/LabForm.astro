@@ -95,7 +95,7 @@ const label = submitLabel ?? c.submit;
   <div class="actions">
     <slot name="before-submit" />
     <button type="submit" class="btn btn-primary swap-host submit">
-      <span class="swap"><span data-label>{label}</span><span data-label>{label}</span></span>
+      <span class="swap"><span data-label>{label}</span><span data-label aria-hidden="true">{label}</span></span>
       <Icon name="arrow" size={16} stroke={1.9} />
     </button>
   </div>

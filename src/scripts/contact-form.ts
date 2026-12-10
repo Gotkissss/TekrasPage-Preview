@@ -20,15 +20,9 @@ export function initContactForm(form: HTMLFormElement) {
   boxes.forEach((box) => box.addEventListener('change', () => !servicesError.hidden && servicesOk()));
 
   let resetLabel: ReturnType<typeof setTimeout> | undefined;
-  const hasChanges = () => Array.from(form.elements).some((element) => {
-    if (element instanceof HTMLInputElement) {
-      if (element.type === 'checkbox') return element.checked !== (element.defaultChecked || element.value === preset);
-      return element.value !== element.defaultValue;
-    }
-    if (element instanceof HTMLTextAreaElement) return element.value !== element.defaultValue;
-    if (element instanceof HTMLSelectElement) return element.selectedIndex !== 0;
-    return false;
-  });
+  const readFields = () => JSON.stringify([...new FormData(form)]);
+  let initialFields = readFields();
+  const hasChanges = () => readFields() !== initialFields;
   const warnOnLeave = (event: BeforeUnloadEvent) => {
     if (!hasChanges()) return;
     event.preventDefault();
@@ -39,7 +33,9 @@ export function initContactForm(form: HTMLFormElement) {
   });
 
   form.addEventListener('submit', async (e) => {
+    if (e.defaultPrevented) return;
     e.preventDefault();
+    if (button.disabled) return;
     status.textContent = '';
     status.classList.remove('error');
     if (!form.reportValidity()) return;
@@ -56,6 +52,7 @@ export function initContactForm(form: HTMLFormElement) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '');
       form.reset();
+      initialFields = readFields();
       window.removeEventListener('beforeunload', warnOnLeave);
       setLabel(msg.sent);
       status.textContent = msg.success;

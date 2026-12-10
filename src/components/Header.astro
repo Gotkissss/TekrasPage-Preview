@@ -36,7 +36,7 @@ const links = [
             {l === lang ? (
               <span class="current" aria-current="true" lang={l}>{l.toUpperCase()}</span>
             ) : (
-              <a href={localizePath(Astro.url.pathname, l)} hreflang={l} lang={l} aria-label={ui[l].nav.switchTo}>{l.toUpperCase()}</a>
+              <a href={localizePath(Astro.url.pathname, l)} hreflang={l} lang={l} aria-label={`${l.toUpperCase()} · ${ui[l].nav.switchTo}`}>{l.toUpperCase()}</a>
             )}
           </>
         ))}

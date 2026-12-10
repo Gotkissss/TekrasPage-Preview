@@ -89,76 +89,76 @@ const messages = {
           <a href={`mailto:${site.email}`} class="btn btn-primary preview-mail">{site.email}</a>
         </>
       ) : <>
-      <h2 class="kick">{c.kickoff}</h2>
-      <p class="brief">{c.brief}</p>
+        <h2 class="kick">{c.kickoff}</h2>
+        <p class="brief">{c.brief}</p>
 
-      <form id="contact-form" class="form" method="post" action="/api/contact" novalidate data-messages={JSON.stringify(messages)}>
-        <input type="hidden" name="lang" value={lang} />
+        <form id="contact-form" class="form" method="post" action="/api/contact" novalidate data-messages={JSON.stringify(messages)}>
+          <input type="hidden" name="lang" value={lang} />
 
-        <div class="row">
-          <label class="field">
-            <span class="field-label">{f.name.label} <span class="req" aria-hidden="true">*</span></span>
-            <input type="text" name="name" placeholder={f.name.placeholder} autocomplete="name" required />
-          </label>
-          <label class="field">
-            <span class="field-label">{f.company.label} <span class="req" aria-hidden="true">*</span></span>
-            <input type="text" name="company" placeholder={f.company.placeholder} autocomplete="organization" required />
-          </label>
-        </div>
-
-        <div class="row">
-          <label class="field">
-            <span class="field-label">{f.email.label} <span class="req" aria-hidden="true">*</span></span>
-            <input type="email" name="email" placeholder={f.email.placeholder} autocomplete="email" spellcheck="false" required />
-          </label>
-          <label class="field">
-            <span class="field-label">{f.phone.label} <span class="opt">{c.optional}</span></span>
-            <input type="tel" name="phone" placeholder={f.phone.placeholder} autocomplete="tel" />
-          </label>
-        </div>
-
-        <fieldset class="field services">
-          <legend class="field-label">{c.servicesLabel} <span class="req" aria-hidden="true">*</span></legend>
-          <p class="hint">{c.servicesHint}</p>
-          <div class="pills">
-            {serviceOptions.map((o) => (
-              <label class="pill">
-                <input type="checkbox" name="services" value={o.value} />
-                <span>{o.label}</span>
-              </label>
-            ))}
+          <div class="row">
+            <label class="field">
+              <span class="field-label">{f.name.label} <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="name" placeholder={f.name.placeholder} autocomplete="name" required />
+            </label>
+            <label class="field">
+              <span class="field-label">{f.company.label} <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="company" placeholder={f.company.placeholder} autocomplete="organization" required />
+            </label>
           </div>
-          <p class="services-error" role="alert" hidden></p>
-        </fieldset>
 
-        <label class="field">
-          <span class="field-label">{c.size} <span class="opt">{c.optional}</span></span>
-          <span class="select-wrap">
-            <select name="size" autocomplete="off">
-              <option value="" selected>{c.select}</option>
-              {c.sizes.map((s) => <option value={s}>{s}</option>)}
-            </select>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </span>
-        </label>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">{f.email.label} <span class="req" aria-hidden="true">*</span></span>
+              <input type="email" name="email" placeholder={f.email.placeholder} autocomplete="email" spellcheck="false" required />
+            </label>
+            <label class="field">
+              <span class="field-label">{f.phone.label} <span class="opt">{c.optional}</span></span>
+              <input type="tel" name="phone" placeholder={f.phone.placeholder} autocomplete="tel" />
+            </label>
+          </div>
 
-        <label class="field">
-          <span class="field-label">{c.message} <span class="opt">{c.optional}</span></span>
-          <textarea name="message" autocomplete="off" placeholder={c.messagePlaceholder} rows="4"></textarea>
-        </label>
+          <fieldset class="field services">
+            <legend class="field-label">{c.servicesLabel} <span class="req" aria-hidden="true">*</span></legend>
+            <p class="hint">{c.servicesHint}</p>
+            <div class="pills">
+              {serviceOptions.map((o) => (
+                <label class="pill">
+                  <input type="checkbox" name="services" value={o.value} aria-describedby="contact-services-error" />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+            <p class="services-error" id="contact-services-error" role="alert" hidden></p>
+          </fieldset>
 
-        <!-- Honeypots: humans never see or fill these -->
-        <div class="hp" aria-hidden="true">
-          <input type="text" name="website" tabindex="-1" autocomplete="off" />
-          <input type="text" name="fax" tabindex="-1" autocomplete="off" />
-        </div>
+          <label class="field">
+            <span class="field-label">{c.size} <span class="opt">{c.optional}</span></span>
+            <span class="select-wrap">
+              <select name="size" autocomplete="off">
+                <option value="" selected>{c.select}</option>
+                {c.sizes.map((s) => <option value={s}>{s}</option>)}
+              </select>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </span>
+          </label>
 
-        <button type="submit" class="btn btn-primary btn-block swap-host submit">
-          <span class="swap"><span data-label>{c.submit}</span><span data-label aria-hidden="true">{c.submit}</span></span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </button>
-        <p class="status" role="status" aria-live="polite"></p>
-      </form>
+          <label class="field">
+            <span class="field-label">{c.message} <span class="opt">{c.optional}</span></span>
+            <textarea name="message" autocomplete="off" placeholder={c.messagePlaceholder} rows="4"></textarea>
+          </label>
+
+          <!-- Honeypots: humans never see or fill these -->
+          <div class="hp" aria-hidden="true">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" />
+            <input type="text" name="fax" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block swap-host submit">
+            <span class="swap"><span data-label>{c.submit}</span><span data-label aria-hidden="true">{c.submit}</span></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
       </>}
     </div>
   </section>
@@ -276,6 +276,17 @@ const messages = {
 
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .submit { margin-top: 6px; }
+  .submit[aria-busy='true'] svg { display: none; }
+  .submit[aria-busy='true']::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: form-spinner 700ms linear 5;
+  }
+  @keyframes form-spinner { to { transform: rotate(1turn); } }
   .status { min-height: 21px; font-size: 14px; line-height: 21px; color: var(--color-body); }
   .status.error { color: #b42318; }
 
