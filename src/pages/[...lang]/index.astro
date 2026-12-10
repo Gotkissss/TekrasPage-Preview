@@ -18,70 +18,35 @@ const flow = {
   es: { sub: 'Acceso seguro a la red', user: 'Usuario', apps: 'Aplicaciones', checks: ['Identidad verificada', 'Dispositivo evaluado', 'Solo lo autorizado es visible'] },
   en: { sub: 'Secure network access', user: 'User', apps: 'Applications', checks: ['Verified identity', 'Device posture checked', 'Only what’s authorized is visible'] },
 }[lang];
-// Labels around the hero radar: the areas the services cover
-const radarTags = [
-  { text: 'OSINT', x: 16, y: 20 },
-  { text: 'WEB', x: 82, y: 16 },
-  { text: 'IAM', x: 88, y: 66 },
-  { text: 'ZTNA', x: 10, y: 74 },
-];
 ---
-<Base title={`Tekras · ${h.heroEyebrow}`} description={h.heroText}>
-  <!-- Hero -->
+<Base title={`Tekras · ${h.heroEyebrow}`} description={h.heroText} home>
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow on-dark">{h.heroEyebrow}</span>
-        <h1 class="h-display">{h.heroTitle}</h1>
-        <p class="hero-text">{h.heroText}</p>
-        <div class="hero-actions">
-          <Button href={path('/contact')} variant="light">{t.nav.cta}</Button>
-          <Button href="#servicios" variant="ghost-dark" arrow={false}>{h.heroCta2}</Button>
+    <div class="wrap hero-inner">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow on-dark" data-enter>{h.heroEyebrow}</span>
+          <h1 data-enter>{h.heroTitle[0]} <em>{h.heroTitle[1]}</em></h1>
+          <p class="hero-text" data-enter>{h.heroText}</p>
+          <div class="hero-actions" data-enter>
+            <Button href={path('/contact')} variant="light">{t.nav.cta}</Button>
+            <a href="#servicios" class="hero-more">{h.heroCta2} <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="hero-art" data-enter aria-hidden="true">
+          <img src="/images/tekras-perimeter.webp" alt="" width="1024" height="1024" fetchpriority="high" />
         </div>
       </div>
-
-      <div class="radar" aria-hidden="true">
-        <svg viewBox="-100 -100 200 200" class="radar-svg">
-          <defs>
-            <radialGradient id="rg" r="0.5">
-              <stop offset="0" stop-color="#d4848c" stop-opacity="0.18" />
-              <stop offset="1" stop-color="#d4848c" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <circle r="96" fill="url(#rg)" />
-          {[94, 70, 46, 22].map((r) => <circle r={r} class="ring" />)}
-          <path d="M-96 0H96M0-96V96" class="axis" />
-          <path d="M-68-68 68 68M-68 68 68-68" class="axis faint" />
-          <g class="sweep"><path d="M0 0 L0 -94 A94 94 0 0 1 66.5 -66.5 Z" fill="url(#sweep)" /></g>
-          <defs>
-            <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#d4848c" stop-opacity="0" />
-              <stop offset="1" stop-color="#d4848c" stop-opacity="0.35" />
-            </linearGradient>
-          </defs>
-          {[[-40, -52], [56, -30], [30, 50], [-60, 34], [-18, 18], [70, 40], [-30, -78]].map(([x, y], i) => (
-            <circle cx={x} cy={y} r={i < 2 ? 2.6 : 1.8} class:list={['node', { hot: i < 2 }]} style={`--d:${i * 0.4}s`} />
-          ))}
-          <image href="/logo-mark.svg" x="-11" y="-11" width="22" height="22" class="core" />
-        </svg>
-        {radarTags.map((tag) => <span class="radar-tag" style={`left:${tag.x}%;top:${tag.y}%`}>{tag.text}</span>)}
-      </div>
-    </div>
-
-    <!-- Trust strip -->
-    <div class="wrap">
       <div class="trust">
         <p class="trust-label">{h.trustLabel}</p>
-        <ul class="trust-list">
-          {standards.map((s) => <li>{s}</li>)}
+        <ul class="trust-list" role="list" translate="no">
+          {standards.map((standard) => <li>{standard}</li>)}
         </ul>
       </div>
     </div>
   </section>
 
   <!-- Services -->
-  <section class="section" id="servicios">
+  <section class="section services-section" id="servicios" tabindex="-1">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">{h.servicesLabel}</span>
@@ -89,13 +54,13 @@ const radarTags = [
         <p class="lead reveal">{h.servicesText}</p>
       </div>
       <div class="services">
-        {services.map((s, i) => <ServiceCard service={s} delay={i * 80} />)}
+        {services.map((service) => <ServiceCard service={service} />)}
       </div>
     </div>
   </section>
 
   <!-- Pentesting: the core service -->
-  <section class="section alt">
+  <section class="section feature-section">
     <div class="wrap feature">
       <div class="feature-copy">
         <span class="eyebrow">{h.pentestLabel}</span>
@@ -105,18 +70,18 @@ const radarTags = [
           {h.pentestAreas.map((a) => <li><Icon name="check" size={15} stroke={2.2} />{a}</li>)}
         </ul>
         <div class="feature-actions reveal">
-          <Button href={path('/services/pentesting')} variant="primary">{h.pentestCta}</Button>
-          <Button href={`${path('/contact')}?servicio=pentesting`} variant="ghost" arrow={false}>{t.nav.cta}</Button>
+          <Button href={path('/services/pentesting')} variant="light">{h.pentestCta}</Button>
+          <Button href={`${path('/contact')}?servicio=pentesting`} variant="ghost-dark" arrow={false}>{t.nav.cta}</Button>
         </div>
       </div>
       <div class="report reveal">
-        <p class="report-label"><Icon name="doc" size={16} /> {h.report.label}</p>
+        <h3 class="report-label"><Icon name="doc" size={16} /> {h.report.label}</h3>
         <ol class="report-rows">
           {h.report.rows.map((r, i) => (
             <li>
-              <span class="report-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="report-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div>
-                <h3>{r.title}</h3>
+                <h4>{r.title}</h4>
                 <p>{r.text}</p>
                 {i === 1 && (
                   <ul class="sev">
@@ -133,7 +98,7 @@ const radarTags = [
   </section>
 
   <!-- Technology partner: Appgate ZTNA -->
-  <section class="section">
+  <section class="section appgate-section">
     <div class="wrap appgate">
       <div class="appgate-copy">
         <span class="eyebrow">{h.appgateLabel}</span>
@@ -149,9 +114,9 @@ const radarTags = [
         <p class="appgate-sub">{flow.sub}</p>
         <div class="flow">
           <div class="flow-node"><span class="icon-tile"><Icon name="user" /></span><span>{flow.user}</span></div>
-          <span class="flow-line"><span></span></span>
+          <span class="flow-line" aria-hidden="true"></span>
           <div class="flow-node brand"><span class="icon-tile"><Icon name="shieldcheck" /></span><span>Appgate ZTNA</span></div>
-          <span class="flow-line"><span></span></span>
+          <span class="flow-line" aria-hidden="true"></span>
           <div class="flow-node"><span class="icon-tile"><Icon name="server" /></span><span>{flow.apps}</span></div>
         </div>
         <ul class="flow-checks">
@@ -180,7 +145,7 @@ const radarTags = [
             </div>
             <ol class="track-steps">
               {serviceDetails[s.slug].process.map((step, n) => (
-                <li><span class="step-num">{String(n + 1).padStart(2, '0')}</span>{step.title[lang]}</li>
+                <li><span class="step-num" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>{step.title[lang]}</li>
               ))}
             </ol>
             <a href={`${path(`/services/${s.slug}`)}#proceso`} class="track-more">{h.processMore} <Icon name="arrow" size={16} stroke={2} /></a>
@@ -188,12 +153,12 @@ const radarTags = [
         ))}
       </div>
       <div class="commit reveal">
-        <p class="commit-label">{h.commitmentsLabel}</p>
+        <h3 class="commit-label">{h.commitmentsLabel}</h3>
         <ul class="commit-list">
           {h.commitments.map((c) => (
             <li>
               <span class="icon-tile"><Icon name={c.icon} /></span>
-              <div><h3>{c.title}</h3><p>{c.text}</p></div>
+              <div><h4>{c.title}</h4><p>{c.text}</p></div>
             </li>
           ))}
         </ul>
@@ -202,7 +167,7 @@ const radarTags = [
   </section>
 
   <!-- About -->
-  <section class="section">
+  <section class="section about-section">
     <div class="wrap about">
       <div class="about-copy">
         <span class="eyebrow">{h.aboutLabel}</span>
@@ -227,43 +192,61 @@ const radarTags = [
 </Base>
 
 <style>
-  /* ---------- Hero ---------- */
-  .hero { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; padding: 56px 0 0; }
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(60% 70% at 85% 30%, rgba(110, 47, 56, 0.45), transparent 70%),
-      radial-gradient(40% 50% at 10% 100%, rgba(110, 47, 56, 0.25), transparent 70%),
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
-    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  .hero {
+    overflow: clip;
+    background: radial-gradient(ellipse at 76% 45%, #27151e, transparent 65%), #151014;
+    color: #fff9f7;
   }
-  .hero-grid { position: relative; display: grid; gap: 56px; align-items: center; }
-  .hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
-  .hero-text { max-width: 600px; font-size: 18px; line-height: 1.65; color: #b9bdc7; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .hero-inner { display: grid; min-height: calc(100svh - var(--header-height)); align-content: space-between; }
+  .hero-grid { display: grid; align-items: center; position: relative; padding-top: clamp(48px, 8vh, 100px); }
+  .hero-copy { position: relative; z-index: 1; display: grid; justify-items: start; gap: clamp(18px, 2.5vw, 30px); }
+  .hero h1 {
+    font-size: clamp(2.8rem, 5.45vw, 5.4rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+  }
+  .hero h1 em { display: block; color: #f5a3ac; font-style: normal; }
+  .hero-text { max-width: 48ch; font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: #e1d0d5; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .hero-actions :global(.btn) { border-radius: 4px; background: #f8a7b1; color: #231018; }
+  .hero-actions :global(.btn:hover), .hero-actions :global(.btn:focus-visible) { background: #ffd3d8; transform: translateY(-2px); }
+  .hero-actions :global(.btn:active) { transform: translateY(1px); }
+  .hero-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+  .hero-more span { transition: transform 280ms var(--ease); }
+  .hero-more:is(:hover, :focus-visible) { color: #f5a3ac; }
+  .hero-more:is(:hover, :focus-visible) span { transform: translateY(4px); }
+  .hero-art { position: relative; pointer-events: none; }
+  .hero-art img { display: block; width: 100%; height: auto; mask-image: radial-gradient(ellipse, #000 41%, transparent 71%); }
+  .trust { display: grid; gap: 10px 36px; padding: 22px 0 28px; border-top: 1px solid #63424c; }
+  .trust-label { font-size: 15px; color: #dfcbd1; }
+  .trust-list { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .trust-list li { font-family: var(--font-mono); font-size: clamp(0.78rem, 1.25vw, 1rem); color: #fff5f4; }
 
-  .radar { position: relative; width: min(100%, 460px); aspect-ratio: 1; margin: 0 auto; }
-  .radar-svg { width: 100%; height: 100%; overflow: visible; }
-  .ring { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 0.5; }
-  .axis { stroke: rgba(255, 255, 255, 0.08); stroke-width: 0.5; }
-  .axis.faint { stroke-dasharray: 2 3; }
-  .sweep { transform-origin: 0 0; animation: spin 7s linear infinite; }
-  .node { fill: #8b909b; }
-  .node.hot { fill: var(--color-brand-soft); animation: blip 2.8s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
-  .core { filter: brightness(0) invert(1); opacity: 0.95; }
-  .radar-tag { position: absolute; translate: -50% -50%; padding: 4px 9px; border: 1px solid var(--color-line-dark); border-radius: 6px; background: rgba(17, 19, 24, 0.8); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: #c9ccd3; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes blip { 50% { transform: scale(1.8); opacity: 0.55; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter] { animation: enter 800ms var(--ease) both; }
+    .hero h1 { animation-delay: 90ms; }
+    .hero-text { animation-delay: 170ms; }
+    .hero-actions { animation-delay: 240ms; }
+    .hero-art { animation: perimeter-enter 1100ms var(--ease) both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes perimeter-enter { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+  }
+  @media (min-width: 810px) {
+    .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); padding-block: 32px; }
+    .hero-art { width: 118%; margin-left: -9%; }
+    .trust { grid-template-columns: auto 1fr; align-items: center; }
+    .trust-list { justify-content: flex-end; }
+  }
 
-  .trust { position: relative; display: flex; flex-direction: column; gap: 16px; margin-top: 64px; padding: 28px 0 36px; border-top: 1px solid var(--color-line-dark); }
-  .trust-label { font-size: 15px; color: #a3a8b3; }
-  .trust-list { display: flex; flex-wrap: wrap; gap: 10px 28px; }
-  .trust-list li { font-family: var(--font-mono); font-weight: 600; font-size: 15px; letter-spacing: 0.02em; color: #e3e5e9; }
-
-  /* ---------- Services ---------- */
-  .services { display: grid; gap: 16px; }
+  .services-section, .about-section { background: #f7f3ed; }
+  .services { border-top: 1px solid #c7bab4; }
+  .feature-section { background: #271820; color: #fff7f7; }
+  .feature-section .eyebrow { color: #f5a3ac; }
+  .feature-section .lead { color: #e1d0d5; }
+  .feature-section .areas :global(svg) { color: #f5a3ac; }
+  .appgate-section { background: #fffaf5; }
 
   /* ---------- Pentesting feature ---------- */
   .feature { display: grid; gap: 48px; align-items: center; }
@@ -272,17 +255,17 @@ const radarTags = [
   .areas li { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 16px; }
   .areas :global(svg) { flex-shrink: 0; color: var(--color-brand); }
   .feature-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .report { padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 20px; background: #fff; box-shadow: 0 30px 60px -40px rgba(17, 19, 24, 0.35); }
+  .report { padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fffaf5; color: var(--color-ink); }
   .report-label { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
   .report-label :global(svg) { color: var(--color-brand); }
   .report-rows { display: flex; flex-direction: column; margin-top: 12px; }
   .report-rows > li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--color-line); }
   .report-rows > li:last-child { border-bottom: 0; padding-bottom: 0; }
   .report-num { flex-shrink: 0; width: 24px; font-family: var(--font-mono); font-size: 14px; line-height: 24px; color: var(--color-brand); }
-  .report-rows h3 { font-weight: 600; font-size: 17px; line-height: 24px; }
+  .report-rows h4 { font-weight: 600; font-size: 17px; line-height: 24px; }
   .report-rows p { margin-top: 2px; font-size: 15px; line-height: 1.55; color: var(--color-body); }
-  .report-sample { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 600; font-size: 16px; color: var(--color-brand); transition: gap 0.3s var(--spring); }
-  .report-sample:hover { gap: 14px; }
+  .report-sample { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 600; font-size: 16px; color: var(--color-brand);  }
+  .report-sample:is(:hover, :focus-visible) { text-decoration: underline; }
   .sev { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .sev li { padding: 3px 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
   .sev-0 { background: #fbe9ea; color: #9b1c2c; }
@@ -296,56 +279,50 @@ const radarTags = [
   .checks { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 8px; }
   .checks li { display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--color-ink); }
   .check { display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; background: var(--color-brand); color: #fff; }
-  .appgate-card { padding: 32px 24px; border: 1px solid var(--color-line); border-radius: 20px; background: #fff; box-shadow: 0 30px 60px -40px rgba(17, 19, 24, 0.35); }
+  .appgate-card { padding: 32px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; box-shadow: 0 30px 60px -40px rgba(17, 19, 24, 0.35); }
   .appgate-logo { width: 150px; height: auto; }
   .appgate-sub { margin-top: 8px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
   .flow { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
   .flow-node { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--color-body); }
   .flow-node.brand .icon-tile { background: var(--color-brand); color: #fff; }
   .flow-line { position: relative; flex: 1; height: 2px; margin-bottom: 30px; background: var(--color-line); overflow: hidden; border-radius: 2px; }
-  .flow-line span { position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--color-brand), transparent); animation: flow 2.4s linear infinite; }
-  @keyframes flow { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
   .flow-checks { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-line); }
   .flow-checks li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-body); }
   .flow-checks :global(svg) { color: var(--color-brand); }
 
   /* ---------- Process ---------- */
   .tracks { display: grid; gap: 16px; }
-  .track { display: flex; flex-direction: column; padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 18px; background: #fff; }
+  .track { display: flex; flex-direction: column; padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; }
   .track-head { display: flex; align-items: center; gap: 14px; }
   .track-head h3 { font-weight: 600; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
   .track-steps { display: flex; flex-direction: column; margin: 16px 0 20px; }
   .track-steps li { display: flex; align-items: baseline; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--color-line); font-weight: 500; font-size: 16px; line-height: 1.4; }
   .step-num { flex-shrink: 0; font-family: var(--font-mono); font-weight: 600; font-size: 14px; color: var(--color-brand); }
-  .track-more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-weight: 600; font-size: 16px; color: var(--color-brand); transition: gap 0.3s var(--spring); }
-  .track-more:hover { gap: 12px; }
+  .track-more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-weight: 600; font-size: 16px; color: var(--color-brand);  }
+  .track-more:is(:hover, :focus-visible) { text-decoration: underline; }
 
   /* ---------- Commitments (inside the process section) ---------- */
-  .commit { margin-top: 16px; padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 18px; background: #fff; }
+  .commit { margin-top: 16px; padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; }
   .commit-label { font-family: var(--font-mono); font-weight: 600; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-brand); }
   .commit-list { display: grid; gap: 20px; margin-top: 20px; }
   .commit-list li { display: flex; gap: 16px; align-items: flex-start; }
-  .commit-list h3 { font-weight: 600; font-size: 17px; line-height: 24px; }
+  .commit-list h4 { font-weight: 600; font-size: 17px; line-height: 24px; }
   .commit-list p { margin-top: 2px; font-size: 15px; line-height: 1.55; color: var(--color-body); }
 
   /* ---------- About ---------- */
   .about { display: grid; gap: 48px; align-items: center; }
   .about-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
   .about-direct { padding-left: 16px; border-left: 2px solid var(--color-brand); font-size: 16px; line-height: 1.6; color: var(--color-ink); }
-  .talk { display: flex; flex-direction: column; gap: 22px; padding: 28px; border: 1px solid var(--color-line); border-radius: 20px; background: #fff; }
+  .talk { display: flex; flex-direction: column; gap: 22px; padding: 28px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; }
   .talk-title { font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
   .talk-list { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid var(--color-line); }
   .talk-list li { display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 15px; }
   .talk-list :global(svg) { color: var(--color-brand); }
   .talk-list a:hover { color: var(--color-brand); }
 
+  .report-num, .step-num { font-variant-numeric: tabular-nums; }
+
   @media (min-width: 810px) {
-    .hero { padding-top: 88px; }
-    .hero-text { font-size: 19px; }
-    .trust { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; margin-top: 88px; }
-    .trust-label { flex-shrink: 0; }
-    .trust-list { justify-content: flex-end; }
-    .services { grid-template-columns: 1fr 1fr; gap: 20px; }
     .areas { grid-template-columns: 1fr 1fr; }
     .report { padding: 36px; }
     .tracks { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 20px; }
@@ -354,7 +331,6 @@ const radarTags = [
     .appgate-card { padding: 40px; }
   }
   @media (min-width: 1200px) {
-    .hero-grid { grid-template-columns: 1.15fr 1fr; gap: 64px; }
     .appgate { grid-template-columns: 1fr 1fr; gap: 80px; }
     .about { grid-template-columns: 1.3fr 1fr; gap: 80px; }
     .feature { grid-template-columns: 1.1fr 1fr; gap: 80px; }

@@ -54,7 +54,7 @@ const label = submitLabel ?? c.submit;
       <label class="field"><span class="field-label">{f.company.label} <span class="req" aria-hidden="true">*</span></span><input type="text" name="company" placeholder={f.company.placeholder} autocomplete="organization" required /></label>
     </div>
     <div class="row">
-      <label class="field"><span class="field-label">{f.email.label} <span class="req" aria-hidden="true">*</span></span><input type="email" name="email" placeholder={f.email.placeholder} autocomplete="email" required /></label>
+      <label class="field"><span class="field-label">{f.email.label} <span class="req" aria-hidden="true">*</span></span><input type="email" name="email" placeholder={f.email.placeholder} autocomplete="email" spellcheck="false" required /></label>
       <label class="field"><span class="field-label">{f.phone.label} <span class="opt">{c.optional}</span></span><input type="tel" name="phone" placeholder={f.phone.placeholder} autocomplete="tel" /></label>
     </div>
   </div>
@@ -76,14 +76,14 @@ const label = submitLabel ?? c.submit;
       <label class="field">
         <span class="field-label">{c.size} <span class="opt">{c.optional}</span></span>
         <span class="select-wrap">
-          <select name="size"><option value="" selected>{c.select}</option>{c.sizes.map((s) => <option value={s}>{s}</option>)}</select>
+          <select name="size" autocomplete="off"><option value="" selected>{c.select}</option>{c.sizes.map((s) => <option value={s}>{s}</option>)}</select>
           <Icon name="arrow" size={14} class="select-arrow" />
         </span>
       </label>
     )}
     <label class="field">
       <span class="field-label">{c.message} <span class="opt">{c.optional}</span></span>
-      <textarea name="message" placeholder={c.messagePlaceholder} rows="4"></textarea>
+      <textarea name="message" autocomplete="off" placeholder={c.messagePlaceholder} rows="4"></textarea>
     </label>
   </div>
 

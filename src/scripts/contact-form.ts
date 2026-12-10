@@ -1,6 +1,4 @@
-// Shared submit logic for the contact-page design tests (contacto-a/b/c).
-// Same behavior as the real contact page: ?servicio=<slug> preselects a service,
-// at least one service is required, and the form posts to /api/contact.
+// Contact form behavior shared by the main page and the contact design tests.
 export function initContactForm(form: HTMLFormElement) {
   const button = form.querySelector<HTMLButtonElement>('.submit')!;
   const status = form.querySelector<HTMLElement>('.status')!;
@@ -19,37 +17,57 @@ export function initContactForm(form: HTMLFormElement) {
     servicesError.textContent = ok ? '' : msg.servicesRequired;
     return ok;
   };
-  boxes.forEach((b) => b.addEventListener('change', () => !servicesError.hidden && servicesOk()));
+  boxes.forEach((box) => box.addEventListener('change', () => !servicesError.hidden && servicesOk()));
+
+  let resetLabel: ReturnType<typeof setTimeout> | undefined;
+  const hasChanges = () => Array.from(form.elements).some((element) => {
+    if (element instanceof HTMLInputElement) {
+      if (element.type === 'checkbox') return element.checked !== (element.defaultChecked || element.value === preset);
+      return element.value !== element.defaultValue;
+    }
+    if (element instanceof HTMLTextAreaElement) return element.value !== element.defaultValue;
+    if (element instanceof HTMLSelectElement) return element.selectedIndex !== 0;
+    return false;
+  });
+  const warnOnLeave = (event: BeforeUnloadEvent) => {
+    if (!hasChanges()) return;
+    event.preventDefault();
+  };
+  form.addEventListener('input', () => {
+    if (hasChanges()) window.addEventListener('beforeunload', warnOnLeave);
+    else window.removeEventListener('beforeunload', warnOnLeave);
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     status.textContent = '';
     status.classList.remove('error');
+    if (!form.reportValidity()) return;
     if (!servicesOk()) {
-      boxes[0].focus();
+      boxes[0]?.focus();
       return;
     }
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
+    clearTimeout(resetLabel);
     button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     setLabel(msg.sending);
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '');
       form.reset();
+      window.removeEventListener('beforeunload', warnOnLeave);
       setLabel(msg.sent);
       status.textContent = msg.success;
       form.dispatchEvent(new CustomEvent('sent'));
-      setTimeout(() => setLabel(msg.submit), 4000);
+      resetLabel = setTimeout(() => setLabel(msg.submit), 4000);
     } catch (err) {
       setLabel(msg.submit);
       status.classList.add('error');
       status.textContent = [(err as Error).message, msg.fallback].filter(Boolean).join(' ');
     } finally {
       button.disabled = false;
+      button.removeAttribute('aria-busy');
     }
   });
 

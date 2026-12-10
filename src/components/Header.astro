@@ -16,9 +16,14 @@ const links = [
 ---
 <header class="header" data-header>
   <div class="bar wrap">
-    <a href={path('/')} class="logo" aria-label="Tekras">
+    <a href={path('/')} class="logo" aria-label="Tekras" translate="no">
       <img src="/logo-light.svg" alt="tekras" width="122" height="27" />
     </a>
+
+    <button type="button" class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label={t.nav.menu}>
+      <Icon name="menu" size={22} class="i-open" />
+      <Icon name="close" size={22} class="i-close" />
+    </button>
 
     <nav class="nav" id="site-nav" aria-label={t.nav.menu}>
       <ul class="links">
@@ -29,20 +34,15 @@ const links = [
           <>
             {i > 0 && <span class="sep" aria-hidden="true">/</span>}
             {l === lang ? (
-              <span class="current" aria-current="true">{l.toUpperCase()}</span>
+              <span class="current" aria-current="true" lang={l}>{l.toUpperCase()}</span>
             ) : (
-              <a href={localizePath(Astro.url.pathname, l)} hreflang={l} lang={l} title={ui[l].nav.switchTo}>{l.toUpperCase()}</a>
+              <a href={localizePath(Astro.url.pathname, l)} hreflang={l} lang={l} aria-label={ui[l].nav.switchTo}>{l.toUpperCase()}</a>
             )}
           </>
         ))}
       </div>
       <Button href={path('/contact')} variant="light" small class="nav-cta">{t.nav.cta}</Button>
     </nav>
-
-    <button type="button" class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label={t.nav.menu}>
-      <Icon name="menu" size={22} class="i-open" />
-      <Icon name="close" size={22} class="i-close" />
-    </button>
   </div>
 </header>
 
@@ -53,12 +53,22 @@ const links = [
     header.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open));
   };
+  header.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !header.classList.contains('open')) return;
+    setOpen(false);
+    btn.focus();
+  });
+  header.addEventListener('focusout', (event) => {
+    if (!header.contains(event.relatedTarget as Node | null)) setOpen(false);
+  });
+  matchMedia('(min-width: 1024px)').addEventListener('change', () => setOpen(false));
   btn.addEventListener('click', () => setOpen(!header.classList.contains('open')));
   header.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   // Slightly stronger background once the page scrolls
   const onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+  document.documentElement.classList.add('has-menu');
 </script>
 
 <style>
@@ -70,8 +80,9 @@ const links = [
     border-bottom: 1px solid transparent;
     transition: border-color 0.3s, background-color 0.3s;
   }
+  :global(.home-page) .header { background: #151014; }
   .header.scrolled { border-bottom-color: var(--color-line-dark); }
-  .bar { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); }
   .logo { display: block; flex-shrink: 0; }
   .logo img { width: 112px; height: auto; }
 
@@ -84,32 +95,39 @@ const links = [
   .lang a:hover { color: #fff; }
   .sep { opacity: 0.5; }
 
-  .menu-btn { display: grid; place-items: center; width: 42px; height: 42px; margin-right: -8px; border-radius: 10px; color: #fff; cursor: pointer; }
+  .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 10px; color: #fff; cursor: pointer; }
   .menu-btn :global(.i-close) { display: none; }
 
   /* Phone menu: full-width panel under the bar */
   @media (max-width: 1023px) {
-    .header.open .nav {
+    .header.open .nav, :global(html:not(.has-menu)) .header .nav {
       display: flex;
       flex-direction: column;
       gap: 24px;
       position: absolute;
-      top: 68px;
+      top: var(--header-height);
       left: 0;
       right: 0;
       padding: 24px var(--gutter) 32px;
       background: var(--color-ink);
       border-bottom: 1px solid var(--color-line-dark);
+      max-height: calc(100dvh - var(--header-height));
+      overflow: auto;
+      overscroll-behavior: contain;
     }
-    .header.open .links { display: flex; flex-direction: column; gap: 18px; }
-    .header.open .links a { font-size: 18px; }
+    .header.open .links, :global(html:not(.has-menu)) .header .links { display: flex; flex-direction: column; gap: 18px; }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 18px; }
+    .lang a { display: inline-grid; min-width: 44px; min-height: 44px; place-items: center; }
+    :global(html:not(.has-menu)) .header { position: static; }
+    :global(html:not(.has-menu)) .header .bar { flex-wrap: wrap; height: auto; padding-block: 16px; }
+    :global(html:not(.has-menu)) .header .nav { position: static; width: 100%; padding-inline: 0; }
+    :global(html:not(.has-menu)) .menu-btn { display: none; }
     .header.open .menu-btn :global(.i-open) { display: none; }
     .header.open .menu-btn :global(.i-close) { display: block; }
     .nav :global(.nav-cta) { align-self: flex-start; }
   }
 
   @media (min-width: 1024px) {
-    .bar { height: 76px; }
     .logo img { width: 122px; }
     .menu-btn { display: none; }
     .nav { display: flex; align-items: center; gap: 36px; }

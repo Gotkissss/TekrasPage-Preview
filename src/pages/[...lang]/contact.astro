@@ -15,6 +15,10 @@ const f = c.fields;
 // A service page links here with ?servicio=<slug> to preselect it (see script below).
 const serviceOptions = [...services.map((s) => ({ value: s.slug, label: s.title[lang] })), ...c.extraServices];
 // Texts the browser script needs (button states, messages)
+const preview = import.meta.env.PUBLIC_PAGES_PREVIEW === 'true';
+const previewCopy = lang === 'es'
+  ? { title: 'Escríbanos por correo', text: 'En esta vista previa, puede contactar al equipo de Tekras por correo electrónico.' }
+  : { title: 'Email us', text: 'In this preview, you can contact the Tekras team by email.' };
 const messages = {
   submit: c.submit,
   sending: c.sending,
@@ -56,11 +60,11 @@ const messages = {
       </div>
 
       <div class="panel">
-        <p class="panel-label">{c.nextLabel}</p>
+        <h2 class="panel-label">{c.nextLabel}</h2>
         <ol class="next">
           {c.next.map((step, i) => (
             <li>
-              <span class="next-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="next-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
@@ -78,6 +82,13 @@ const messages = {
 
     <!-- Right: the form -->
     <div class="form-card">
+      {preview ? (
+        <>
+          <h2 class="kick">{previewCopy.title}</h2>
+          <p class="brief">{previewCopy.text}</p>
+          <a href={`mailto:${site.email}`} class="btn btn-primary preview-mail">{site.email}</a>
+        </>
+      ) : <>
       <h2 class="kick">{c.kickoff}</h2>
       <p class="brief">{c.brief}</p>
 
@@ -98,7 +109,7 @@ const messages = {
         <div class="row">
           <label class="field">
             <span class="field-label">{f.email.label} <span class="req" aria-hidden="true">*</span></span>
-            <input type="email" name="email" placeholder={f.email.placeholder} autocomplete="email" required />
+            <input type="email" name="email" placeholder={f.email.placeholder} autocomplete="email" spellcheck="false" required />
           </label>
           <label class="field">
             <span class="field-label">{f.phone.label} <span class="opt">{c.optional}</span></span>
@@ -123,7 +134,7 @@ const messages = {
         <label class="field">
           <span class="field-label">{c.size} <span class="opt">{c.optional}</span></span>
           <span class="select-wrap">
-            <select name="size">
+            <select name="size" autocomplete="off">
               <option value="" selected>{c.select}</option>
               {c.sizes.map((s) => <option value={s}>{s}</option>)}
             </select>
@@ -133,7 +144,7 @@ const messages = {
 
         <label class="field">
           <span class="field-label">{c.message} <span class="opt">{c.optional}</span></span>
-          <textarea name="message" placeholder={c.messagePlaceholder} rows="4"></textarea>
+          <textarea name="message" autocomplete="off" placeholder={c.messagePlaceholder} rows="4"></textarea>
         </label>
 
         <!-- Honeypots: humans never see or fill these -->
@@ -143,68 +154,21 @@ const messages = {
         </div>
 
         <button type="submit" class="btn btn-primary btn-block swap-host submit">
-          <span class="swap"><span data-label>{c.submit}</span><span data-label>{c.submit}</span></span>
+          <span class="swap"><span data-label>{c.submit}</span><span data-label aria-hidden="true">{c.submit}</span></span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
         <p class="status" role="status" aria-live="polite"></p>
       </form>
+      </>}
     </div>
   </section>
   {import.meta.env.DEV && <LabBar current="actual" />}
 </Base>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
-  const button = form.querySelector<HTMLButtonElement>('.submit')!;
-  const status = form.querySelector<HTMLElement>('.status')!;
-  const servicesError = form.querySelector<HTMLElement>('.services-error')!;
-  const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]')];
-  const labels = button.querySelectorAll<HTMLElement>('[data-label]');
-  const setLabel = (t: string) => labels.forEach((l) => (l.textContent = t));
-  const msg: Record<string, string> = JSON.parse(form.dataset.messages!);
-
-  // Preselect the service when coming from a service page (?servicio=<slug>)
-  const preset = new URLSearchParams(location.search).get('servicio');
-  boxes.forEach((b) => (b.checked = b.value === preset));
-
-  const servicesOk = () => {
-    const ok = boxes.some((b) => b.checked);
-    servicesError.hidden = ok;
-    servicesError.textContent = ok ? '' : msg.servicesRequired;
-    return ok;
-  };
-  boxes.forEach((b) => b.addEventListener('change', () => !servicesError.hidden && servicesOk()));
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    status.textContent = '';
-    status.classList.remove('error');
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-    if (!servicesOk()) {
-      boxes[0].focus();
-      return;
-    }
-    button.disabled = true;
-    setLabel(msg.sending);
-    try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || '');
-      form.reset();
-      setLabel(msg.sent);
-      status.textContent = msg.success;
-      setTimeout(() => setLabel(msg.submit), 4000);
-    } catch (err) {
-      setLabel(msg.submit);
-      status.classList.add('error');
-      status.textContent = [(err as Error).message, msg.fallback].filter(Boolean).join(' ');
-    } finally {
-      button.disabled = false;
-    }
-  });
+  import { initContactForm } from '../../scripts/contact-form';
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  if (form) initContactForm(form);
 </script>
 
 <style>
@@ -269,11 +233,11 @@ const messages = {
   }
   .form input:not([type='checkbox']):hover, .form select:hover, .form textarea:hover { border-color: #b9b3ab; }
   .form input:not([type='checkbox']):focus, .form select:focus, .form textarea:focus {
-    outline: none;
     border-color: var(--color-brand);
     box-shadow: 0 0 0 4px rgba(110, 47, 56, 0.12);
   }
-  .form ::placeholder { color: #9a9fa8; }
+  .form ::placeholder { color: var(--color-muted); }
+  .preview-mail { margin-top: 24px; }
   .form textarea { resize: vertical; min-height: 120px; }
   .select-wrap { position: relative; display: block; }
   .select-wrap select { appearance: none; cursor: pointer; padding-right: 44px; }

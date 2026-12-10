@@ -41,6 +41,7 @@
 
 :root {
   --gutter: 20px;
+  --header-height: 68px;
   --radius: 14px;
   --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -52,7 +53,21 @@
   :root { --gutter: 64px; }
 }
 
-html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+@media (min-width: 1024px) { :root { --header-height: 76px; } }
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 16px); }
+h1, h2, h3 { text-wrap: balance; }
+a, button, input, select, textarea { touch-action: manipulation; }
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: var(--gutter);
+  padding: 10px 16px;
+  background: #fff;
+  color: var(--color-ink);
+  transform: translateY(calc(-100% - 20px));
+}
+.skip-link:focus { transform: none; }
 body {
   background: var(--color-surface);
   color: var(--color-ink);
@@ -60,10 +75,11 @@ body {
   font-size: 16px;
   line-height: 1.6;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 ::selection { background: var(--color-brand); color: #fff; }
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus-ring, var(--color-brand)); outline-offset: 4px; }
+header, footer, .hero, .dark, .feature-section { --focus-ring: #f5a3ac; }
 
 /* ---------- Layout ---------- */
 .wrap { width: 100%; max-width: 1312px; margin: 0 auto; padding: 0 var(--gutter); }
@@ -102,14 +118,15 @@ body {
 }
 
 /* ---------- Scroll reveal (see Base.astro script) ---------- */
-.reveal {
+.has-reveal .reveal:not(.is-visible, :focus, :focus-within) {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(18px);
+}
+.has-reveal .reveal {
   transition: opacity 0.7s ease, transform 0.7s var(--ease);
   transition-delay: var(--delay, 0ms);
 }
-.reveal.is-visible { opacity: 1; transform: none; }
-.no-js .reveal { opacity: 1; transform: none; }
+.has-reveal .reveal:is(:focus, :focus-within) { transition: none; }
 
 /* ---------- Text-swap: two stacked labels, hover slides the second into view ---------- */
 .swap { display: inline-grid; overflow: hidden; }
@@ -164,8 +181,8 @@ body {
 .btn-sm { height: 44px; padding: 0 20px; font-size: 15px; }
 
 /* Text link with arrow */
-.link-arrow { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; color: var(--color-brand); transition: gap 0.3s var(--spring), color 0.2s; }
-.link-arrow:hover { gap: 12px; color: var(--color-maroon); }
+.link-arrow { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; color: var(--color-brand); transition: color 0.2s; }
+.link-arrow:is(:hover, :focus-visible) { color: var(--color-maroon); text-decoration: underline; }
 .dark .link-arrow { color: var(--color-brand-soft); }
 .dark .link-arrow:hover { color: #fff; }
 
@@ -178,6 +195,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  .reveal { opacity: 1; transform: none; }
+  .has-reveal .reveal:not(.is-visible, :focus, :focus-within) { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }

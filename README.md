@@ -40,3 +40,16 @@ Railway blocks outbound SMTP on Free/Hobby plans, so the recommended option is *
 Alternatively, on Railway Pro you can use SMTP (e.g. Microsoft 365) with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`.
 
 Until one of these is configured, the form shows a friendly error and suggests emailing ventas@tekras.com directly.
+
+## Redesign preview on GitHub Pages
+
+The [redesign preview](https://gotkissss.github.io/TekrasPage-Preview/) deploys from
+`preview/tekras-redesign` in the companion repository. Push changes to the
+same branch in both repositories to update the source branch and its preview.
+
+```bash
+git push origin preview/tekras-redesign
+git push https://github.com/Gotkissss/TekrasPage-Preview.git preview/tekras-redesign
+```
+
+The preview serves static pages and links visitors to the sales email from the contact page.

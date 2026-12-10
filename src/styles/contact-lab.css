@@ -22,7 +22,7 @@
 }
 .lab-form input:not([type='checkbox']):hover, .lab-form select:hover, .lab-form textarea:hover { border-color: #b9b3ab; }
 .lab-form input:not([type='checkbox']):focus, .lab-form select:focus, .lab-form textarea:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 4px rgba(110, 47, 56, 0.12); }
-.lab-form ::placeholder { color: #9a9fa8; }
+.lab-form ::placeholder { color: var(--color-muted); }
 .lab-form textarea { resize: vertical; min-height: 120px; }
 .lab-form .select-wrap { position: relative; display: block; }
 .lab-form .select-wrap select { appearance: none; cursor: pointer; padding-right: 44px; }

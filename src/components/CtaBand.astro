@@ -9,7 +9,7 @@ const { t, path } = useTranslations(Astro.url);
 const { title, text, href = path('/contact'), button = t.nav.cta } = Astro.props;
 ---
 <section class="band">
-  <img src="/logo-mark-large.svg" alt="" class="mark" aria-hidden="true" loading="lazy" />
+  <img src="/logo-mark-large.svg" alt="" class="mark" width="198" height="198" aria-hidden="true" loading="lazy" />
   <div class="wrap inner">
     <div class="copy">
       <h2 class="h-section">{title}</h2>
@@ -24,7 +24,7 @@ const { title, text, href = path('/contact'), button = t.nav.cta } = Astro.props
 
 <style>
   .band { position: relative; overflow: hidden; padding: 80px 0; background: linear-gradient(120deg, #4a2328 0%, var(--color-brand) 55%, #7d3a44 100%); color: #fff; }
-  .mark { position: absolute; right: -80px; bottom: -120px; width: 380px; opacity: 0.07; filter: brightness(0) invert(1); pointer-events: none; }
+  .mark { position: absolute; right: -80px; bottom: -120px; width: 380px; height: auto; opacity: 0.07; filter: brightness(0) invert(1); pointer-events: none; }
   .inner { position: relative; display: flex; flex-direction: column; gap: 32px; }
   .copy { max-width: 680px; }
   .copy p { margin-top: 16px; font-size: 18px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }

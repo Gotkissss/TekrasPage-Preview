@@ -1,56 +1,63 @@
----
-// Home service card: icon, title, one-line summary, technical tags and a link.
+﻿---
 import Icon from './Icon.astro';
 import type { Service } from '../data/site';
 import { useTranslations } from '../i18n';
-interface Props { service: Service; delay?: number }
-const { service, delay = 0 } = Astro.props;
+
+interface Props { service: Service }
+const { service } = Astro.props;
 const { lang, t, path } = useTranslations(Astro.url);
 ---
-<a href={path(`/services/${service.slug}`)} class="card reveal" style={`--delay:${delay}ms`}>
-  <span class="icon-tile"><Icon name={service.icon} size={24} /></span>
-  <h3 class="title">{service.title[lang]}</h3>
-  <p class="summary">{service.summary[lang]}</p>
-  <ul class="tags">
-    {service.tags[lang].map((tag) => <li class="tag">{tag}</li>)}
-  </ul>
-  <span class="more">{t.home.viewDetails} <Icon name="arrow" size={16} stroke={2} /></span>
-</a>
+<article class="service reveal">
+  <div class="identity">
+    <span class="icon-tile"><Icon name={service.icon} size={24} /></span>
+    <h3><a href={path(`/services/${service.slug}`)}>{service.title[lang]}</a></h3>
+  </div>
+  <div class="details">
+    <p>{service.summary[lang]}</p>
+    <ul aria-label={t.nav.services} role="list">
+      {service.tags[lang].map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+  <div class="action" aria-hidden="true">
+    <span class="action-label">{t.home.viewDetails}</span>
+    <span class="arrow"><Icon name="arrow" size={19} stroke={1.8} /></span>
+  </div>
+</article>
 
 <style>
-  .card {
+  .service {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 32px 28px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    background: #fff;
-    transition: border-color 0.3s ease, box-shadow 0.4s ease, transform 0.4s var(--ease);
+    display: grid;
+    align-items: center;
+    gap: 18px;
+    padding: 28px 0;
+    border-bottom: 1px solid #c7bab4;
   }
-  /* brand line that grows along the top edge on hover */
-  .card::before {
+  .service::before {
     content: '';
     position: absolute;
-    left: 28px;
-    right: 28px;
-    top: -1px;
+    inset: auto 0 -1px;
     height: 2px;
     background: var(--color-brand);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.5s var(--ease);
+    transition: transform 400ms var(--ease);
   }
-  .card:hover { border-color: #d9d3cd; box-shadow: 0 24px 48px -28px rgba(17, 19, 24, 0.28); transform: translateY(-4px); }
-  .card:hover::before { transform: scaleX(1); }
-  .title { margin-top: 8px; font-weight: 600; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
-  .summary { font-size: 15px; line-height: 1.65; color: var(--color-body); }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; font-weight: 600; font-size: 17px; color: var(--color-brand); transition: gap 0.3s var(--spring); }
-  .card:hover .more { gap: 12px; }
+  .service:is(:hover, :focus-within)::before { transform: scaleX(1); }
+  .identity, .action { display: flex; align-items: center; gap: 12px; }
+  .identity h3 { font-size: clamp(1.45rem, 2.6vw, 2.2rem); font-weight: 600; line-height: 1.13; letter-spacing: -0.04em; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .identity :global(.icon-tile) { border-radius: 4px; }
+  .details { min-width: 0; color: var(--color-body); }
+  .details ul { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; color: var(--color-brand); font-family: var(--font-mono); font-size: 12px; }
+  .action { color: var(--color-brand); font-size: 14px; font-weight: 600; }
+  .arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #c7bab4; border-radius: 50%; }
+  .arrow :global(svg) { transition: transform 280ms var(--ease); }
+  .service:is(:hover, :focus-within) .arrow { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+  .service:is(:hover, :focus-within) .arrow :global(svg) { transform: translateX(3px); }
   @media (min-width: 810px) {
-    .card { padding: 36px; }
-    .card::before { left: 36px; right: 36px; }
+    .service { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 26px; padding: 36px 0; }
+    .action-label { display: none; }
   }
+  @media (min-width: 1100px) { .action-label { display: inline; } }
 </style>
