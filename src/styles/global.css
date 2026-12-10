@@ -222,3 +222,19 @@ body { background-color: var(--tekras-light); }
   .motion-ready:not(.motion-paused) [data-page-entrance] > :nth-child(4) { animation-delay: 300ms; }
   @keyframes page-rise { from { opacity: 0; transform: translateY(26px); } }
 }
+
+@media (max-width: 520px) {
+  .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 54px;
+    padding: 11px 16px;
+    white-space: normal;
+    text-align: center;
+  }
+  .btn-sm { min-height: 44px; }
+  .btn .swap { min-width: 0; height: auto; }
+  .btn .swap > span:first-child { display: block; white-space: normal; overflow-wrap: anywhere; }
+  .btn:is(:hover, :focus-visible) .swap > span:first-child { transform: none; }
+  .btn .swap > span + span { display: none; }
+}
