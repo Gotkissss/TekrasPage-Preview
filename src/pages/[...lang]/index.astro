@@ -238,7 +238,10 @@ const flow = {
 
     @supports (animation-timeline: scroll()) {
       .hero-art img {
-        animation: perimeter-depth linear both;
+        animation-name: perimeter-depth;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
         animation-timeline: scroll(root block);
         animation-range: 0px 75svh;
       }
