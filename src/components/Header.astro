@@ -27,7 +27,7 @@ const links = [
 
     <nav class="nav" id="site-nav" aria-label={t.nav.menu}>
       <ul class="links">
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} aria-current={l.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined}>{l.label}</a></li>)}
       </ul>
       <div class="lang" aria-label="Language / Idioma">
         {langs.map((l, i) => (
@@ -43,6 +43,11 @@ const links = [
       </div>
       <Button href={path('/contact')} variant="light" small class="nav-cta">{t.nav.cta}</Button>
     </nav>
+    <button type="button" class="motion-toggle" data-motion-toggle hidden aria-pressed="false"
+      aria-label={lang === 'es' ? 'Pausar animaciones' : 'Pause animations'}
+      title={lang === 'es' ? 'Pausar o reanudar animaciones' : 'Pause or resume animations'}>
+      <span aria-hidden="true">Ⅱ</span><span aria-hidden="true">▶</span>
+    </button>
   </div>
 </header>
 
@@ -76,17 +81,26 @@ const links = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--color-ink);
-    border-bottom: 1px solid transparent;
+    background: #110a0e;
+    border-bottom: 1px solid #3f262d;
     transition: border-color 0.3s, background-color 0.3s;
   }
-  :global(.home-page) .header { background: #151014; }
   .header.scrolled { border-bottom-color: var(--color-line-dark); }
   .bar { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); }
   .logo { display: block; flex-shrink: 0; }
   .logo img { width: 112px; height: auto; }
 
   .nav { display: none; }
+  .links a[aria-current='page'] { color: #ffd1bc; text-decoration: underline; text-underline-offset: 5px; }
+  .nav :global(.nav-cta) { background: #ffbb97; color: #29151c; border-radius: 999px; }
+  .nav :global(.nav-cta:hover) { background: #ffe2d0; }
+  .motion-toggle:not([hidden]) {
+    display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px;
+    margin-inline-start: 12px; border: 1px solid #704b4e; border-radius: 50%;
+    color: #ffdbc8; cursor: pointer; font-size: 14px;
+  }
+  .motion-toggle:is(:hover, :focus-visible) { background: #513039; }
+  .motion-toggle[aria-pressed="false"] span + span, .motion-toggle[aria-pressed="true"] span:first-child { display: none; }
   .links a { font-weight: 500; font-size: 15px; color: #c9ccd3; transition: color 0.2s; }
   .links a:hover { color: #fff; }
   .lang { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: #8b909b; }
@@ -100,6 +114,7 @@ const links = [
 
   /* Phone menu: full-width panel under the bar */
   @media (max-width: 1023px) {
+    .bar:has(.motion-toggle:not([hidden])) .menu-btn { margin-inline-start: auto; margin-inline-end: 0; }
     .header.open .nav, :global(html:not(.has-menu)) .header .nav {
       display: flex;
       flex-direction: column;
@@ -130,7 +145,7 @@ const links = [
   @media (min-width: 1024px) {
     .logo img { width: 122px; }
     .menu-btn { display: none; }
-    .nav { display: flex; align-items: center; gap: 36px; }
+    .nav { display: flex; align-items: center; gap: clamp(20px, 2.5vw, 36px); margin-inline-start: auto; }
     .links { display: flex; gap: 32px; }
   }
 </style>

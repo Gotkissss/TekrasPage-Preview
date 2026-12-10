@@ -49,6 +49,9 @@ const year = new Date().getFullYear();
     <div class="bar">
       <p>© {year} Tekras. {f.rights}</p>
       <div class="bar-right">
+        {Astro.url.pathname === '/' || /^\/en\/?$/.test(Astro.url.pathname) ? (
+          <a class="icon-credit" href="https://simpleicons.org/">{lang === 'es' ? 'Iconos de marcas' : 'Brand icons'}</a>
+        ) : null}
         <nav class="lang" aria-label="Language / Idioma">
           {langs.map((l, i) => (
             <>
@@ -64,7 +67,8 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer { background: var(--color-ink); color: #fff; padding-top: 72px; }
+  .icon-credit { color: #d5b4a9; text-decoration: underline; }
+  .footer { background: #110a0e; color: #fff; padding-top: 72px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 24px; padding-bottom: 56px; }
   .brand { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 16px; }
   .logo { width: 124px; height: auto; }

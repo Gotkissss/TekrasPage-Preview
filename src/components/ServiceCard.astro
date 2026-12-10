@@ -3,61 +3,65 @@ import Icon from './Icon.astro';
 import type { Service } from '../data/site';
 import { useTranslations } from '../i18n';
 
-interface Props { service: Service }
-const { service } = Astro.props;
-const { lang, t, path } = useTranslations(Astro.url);
+interface Props { service: Service; index: number }
+const { service, index } = Astro.props;
+const { lang, path } = useTranslations(Astro.url);
 ---
-<article class="service reveal">
-  <div class="identity">
-    <span class="icon-tile"><Icon name={service.icon} size={24} /></span>
-    <h3><a href={path(`/services/${service.slug}`)}>{service.title[lang]}</a></h3>
+<article class:list={['service reveal', { access: index % 2 === 1 }]} style={`--delay: ${index * 130}ms`}>
+  <div class="art" aria-hidden="true">
+    <div class="grid"></div>
+    <img src={service.image} alt="" width={service.slug === 'pentesting' ? 1365 : 1024} height={service.slug === 'pentesting' ? 768 : 1024} loading="lazy" />
+    <div class="scan"></div>
   </div>
-  <div class="details">
+  <div class="card-content">
+    <div class="card-head">
+      <h3><a href={path(`/services/${service.slug}`)}>{service.title[lang]}</a></h3>
+      <span class="arrow" aria-hidden="true"><Icon name="arrow" size={19} stroke={1.8} /></span>
+    </div>
     <p>{service.summary[lang]}</p>
-    <ul role="list">
-      {service.tags[lang].map((tag) => <li>{tag}</li>)}
-    </ul>
-  </div>
-  <div class="action" aria-hidden="true">
-    <span class="action-label">{t.home.viewDetails}</span>
-    <span class="arrow"><Icon name="arrow" size={19} stroke={1.8} /></span>
+    <ul role="list">{service.tags[lang].map((tag) => <li>{tag}</li>)}</ul>
   </div>
 </article>
 
 <style>
   .service {
+    --card-ink: #271217;
     position: relative;
-    display: grid;
-    align-items: center;
-    gap: 18px;
-    padding: 28px 0;
-    border-bottom: 1px solid #c7bab4;
+    border: 1px solid #d8c1b6;
+    border-radius: 20px;
+    background: #fff8f0;
+    color: var(--card-ink);
   }
-  .service::before {
-    content: '';
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--color-brand);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 400ms var(--ease);
+  .art { position: relative; overflow: clip; border-radius: 19px 19px 0 0; isolation: isolate; display: grid; place-items: center; height: clamp(200px, 27vw, 380px); background: #f2c0a5; }
+  .access .art { background: #e9d5ca; }
+  .grid {
+    position: absolute; inset: 0;
+    background: linear-gradient(#63354629 1px, transparent 1px) 0 0 / 34px 34px,
+      linear-gradient(90deg, #63354629 1px, transparent 1px) 0 0 / 34px 34px;
+    mask-image: radial-gradient(ellipse, #000 25%, transparent 76%);
   }
-  .service:is(:hover, :focus-within)::before { transform: scaleX(1); }
-  .identity, .action { display: flex; align-items: center; gap: 12px; }
-  .identity h3 { font-size: clamp(1.45rem, 2.6vw, 2.2rem); font-weight: 600; line-height: 1.13; letter-spacing: -0.04em; }
-  h3 a::after { content: ''; position: absolute; inset: 0; }
-  .identity :global(.icon-tile) { border-radius: 4px; }
-  .details { min-width: 0; color: var(--color-body); }
-  .details ul { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; color: var(--color-brand); font-family: var(--font-mono); font-size: 12px; }
-  .action { color: var(--color-brand); font-size: 14px; font-weight: 600; }
-  .arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #c7bab4; border-radius: 50%; }
-  .arrow :global(svg) { transition: transform 280ms var(--ease); }
-  .service:is(:hover, :focus-within) .arrow { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
-  .service:is(:hover, :focus-within) .arrow :global(svg) { transform: translateX(3px); }
-  @media (min-width: 810px) {
-    .service { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 26px; padding: 36px 0; }
-    .action-label { display: none; }
+  .art img { position: absolute; width: 95%; height: 95%; object-fit: contain; mix-blend-mode: multiply; transition: transform 700ms var(--ease); }
+  .access .art img { width: 76%; height: 89%; }
+  .scan {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, transparent 19%, #fff3e774 47%, #fff3e7 49%, transparent 50%);
+    transform: translateY(-100%); opacity: 0;
   }
-  @media (min-width: 1100px) { .action-label { display: inline; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .service.is-visible .scan { animation: sweep 1.3s var(--ease) both; animation-delay: calc(260ms + var(--delay)); }
+    @keyframes sweep { 0% { transform: translateY(-100%); } 38% { opacity: .62; } 100% { transform: translateY(100%); } }
+    .service:is(:hover, :focus-within) img { transform: scale(1.07); }
+  }
+  .card-content { display: grid; gap: 14px; padding: clamp(22px, 3vw, 38px); }
+  .card-head { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+  h3 { font-size: clamp(1.7rem, 3.4vw, 3.25rem); font-weight: 500; line-height: 1.03; letter-spacing: -.055em; }
+  a::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
+  a:focus-visible { outline: none; }
+  a:focus-visible::after { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+  p { max-width: 56ch; color: #4e3838; }
+  ul { display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--font-mono); font-size: .72rem; color: #75373b; }
+  .arrow { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid #a46f67; border-radius: 50%; }
+  .arrow :global(svg) { transform: rotate(-38deg); transition: transform 400ms var(--ease); }
+  .service:is(:hover, :focus-within) .arrow { background: #682b38; color: #fff; }
+  .service:is(:hover, :focus-within) .arrow :global(svg) { transform: rotate(-38deg) translateX(3px); }
 </style>

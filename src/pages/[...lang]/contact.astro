@@ -1,4 +1,5 @@
 ---
+import EditorialArt from '../../components/EditorialArt.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import ProfileCard from '../../components/ProfileCard.astro';
@@ -30,57 +31,19 @@ const messages = {
 ---
 <Base title={c.title} description={c.intro}>
   <section class="intro">
-    <div class="intro-bg" aria-hidden="true"></div>
     <div class="wrap intro-inner">
-      <span class="eyebrow on-dark">{c.label}</span>
-      <h1 class="h-display">{c.heading}</h1>
-      <p class="intro-text">{c.intro}</p>
+      <div class="intro-copy" data-page-entrance>
+        <span class="eyebrow on-dark">{c.label}</span>
+        <h1 class="h-display">{c.heading}</h1>
+        <p class="intro-text">{c.intro}</p>
+        <a href="#contactar" class="start-link">{lang === 'es' ? 'Empezar la conversación' : 'Start the Conversation'} <span aria-hidden="true">↓</span></a>
+      </div>
+      <EditorialArt src="/images/tekras-perimeter.webp" width={1024} height={1024} dark />
     </div>
   </section>
 
-  <section class="wrap cols">
-    <!-- Left: who you'll talk to, direct contact, what happens next -->
-    <aside class="left">
-      <div class="panel">
-        <ProfileCard />
-      </div>
-
-      <div class="panel">
-        <p class="panel-label">{c.directLabel}</p>
-        <ul class="contact-list">
-          <li>
-            <span class="c-icon" aria-hidden="true"><Icon name="mail" size={18} /></span>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </li>
-          <li>
-            <span class="c-icon" aria-hidden="true"><Icon name="phone" size={18} /></span>
-            <a href={site.phoneHref}>{site.phone}</a>
-          </li>
-        </ul>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-label">{c.nextLabel}</h2>
-        <ol class="next">
-          {c.next.map((step, i) => (
-            <li>
-              <span class="next-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <p class="confidential">
-        <Icon name="lock" size={16} />
-        {c.confidential}
-      </p>
-    </aside>
-
-    <!-- Right: the form -->
+  <section class="wrap cols" id="contactar" tabindex="-1">
+    <!-- Start the conversation -->
     <div class="form-card">
       {preview ? (
         <>
@@ -161,6 +124,47 @@ const messages = {
         </form>
       </>}
     </div>
+
+    <!-- Team, direct contact and next steps -->
+    <aside class="left" aria-label={c.directLabel}>
+      <div class="panel reveal">
+        <ProfileCard />
+      </div>
+
+      <div class="panel reveal">
+        <p class="panel-label">{c.directLabel}</p>
+        <ul class="contact-list">
+          <li>
+            <span class="c-icon" aria-hidden="true"><Icon name="mail" size={18} /></span>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <span class="c-icon" aria-hidden="true"><Icon name="phone" size={18} /></span>
+            <a href={site.phoneHref}>{site.phone}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel reveal">
+        <h2 class="panel-label">{c.nextLabel}</h2>
+        <ol class="next">
+          {c.next.map((step, i) => (
+            <li>
+              <span class="next-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p class="confidential">
+        <Icon name="lock" size={16} />
+        {c.confidential}
+      </p>
+    </aside>
   </section>
   {import.meta.env.DEV && <LabBar current="actual" />}
 </Base>
@@ -173,21 +177,15 @@ const messages = {
 
 <style>
   /* ---------- Intro ---------- */
-  .intro { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; padding: 56px 0 120px; }
-  .intro-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(55% 80% at 90% 10%, rgba(110, 47, 56, 0.5), transparent 70%),
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
-    mask-image: linear-gradient(to bottom, #000 60%, transparent);
-  }
-  .intro-inner { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  .intro-text { max-width: 640px; font-size: 18px; line-height: 1.65; color: #b9bdc7; }
-
-  /* The two columns overlap the bottom of the dark intro */
-  .cols { position: relative; display: flex; flex-direction: column; gap: 20px; margin-top: -72px; padding-bottom: 104px; }
+  .intro { padding: 52px 0 68px; background: radial-gradient(ellipse at 82% 20%, #43212a, transparent 73%), var(--tekras-dark); color: #fff7ef; }
+  .intro-inner { display: grid; align-items: center; gap: clamp(28px, 6vw, 90px); }
+  .intro-copy { display: grid; justify-items: start; gap: 22px; }
+  .intro .eyebrow { color: var(--tekras-peach); }
+  .intro h1 { font-size: clamp(3.3rem, 7.6vw, 8rem); font-weight: 500; line-height: .92; letter-spacing: -.075em; }
+  .intro-text { max-width: 49ch; font-size: clamp(1.08rem, 1.65vw, 1.28rem); color: #f0d5ca; }
+  .start-link { display: inline-flex; gap: 14px; align-items: center; min-height: 44px; color: #ffceb6; font-weight: 600; }
+  .start-link:is(:hover,:focus-visible) { text-decoration: underline; }
+  .cols { display: flex; flex-direction: column; gap: 24px; padding-top: 42px; padding-bottom: 104px; }
 
   /* ---------- Left column ---------- */
   .left { display: flex; flex-direction: column; gap: 16px; }
@@ -210,7 +208,7 @@ const messages = {
 
   /* ---------- Form ---------- */
   .form-card { padding: 28px 22px; border: 1px solid var(--color-line); border-radius: 18px; background: #fff; box-shadow: 0 40px 80px -50px rgba(17, 19, 24, 0.4); }
-  .kick { font-weight: 700; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
+  .kick { font-weight: 500; font-size: clamp(2.15rem, 4.6vw, 4rem); line-height: .98; letter-spacing: -.056em; }
   .brief { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--color-body); }
 
   .form { display: flex; flex-direction: column; gap: 22px; margin-top: 28px; }
@@ -244,7 +242,7 @@ const messages = {
   .select-wrap svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--color-muted); pointer-events: none; }
 
   /* Service pills (checkboxes) */
-  .services { border: 0; padding: 0; margin: 0; }
+  .services { bpadding: 0; margin: 0; }
   .services legend { padding: 0; }
   .hint { margin-top: 2px; font-size: 13px; color: var(--color-muted); }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -292,15 +290,16 @@ const messages = {
 
   /* ---------- Tablet / desktop ---------- */
   @media (min-width: 810px) {
-    .intro { padding: 88px 0 136px; }
+    .intro { padding: 76px 0 96px; }
+    .intro-inner { grid-template-columns: 1.15fr .85fr; }
     .intro-text { font-size: 19px; }
-    .cols { display: grid; grid-template-columns: 1fr 1.35fr; gap: 24px; align-items: start; margin-top: -88px; padding-bottom: 136px; }
+    .cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; padding-top: 58px; padding-bottom: 136px; }
     .left { position: sticky; top: 100px; }
     .form-card { padding: 40px; }
     .row { grid-template-columns: 1fr 1fr; gap: 18px; }
   }
   @media (min-width: 1200px) {
-    .cols { grid-template-columns: 1fr 1.6fr; gap: 32px; }
+    .cols { grid-template-columns: 1.6fr 1fr; gap: 32px; }
     .form-card { padding: 48px 52px; }
   }
 </style>

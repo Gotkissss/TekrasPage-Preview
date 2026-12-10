@@ -9,10 +9,9 @@ interface Props {
   title: string;
   ogTitle?: string;
   description?: string; // meta description; defaults to the site description
-  home?: boolean;
   bare?: boolean; // 404 page: no header/footer, white background
 }
-const { title, ogTitle = title, bare = false, home = false, description: pageDescription } = Astro.props;
+const { title, ogTitle = title, bare = false, description: pageDescription } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/images/og-image.png', Astro.site);
 const lang = getLang(Astro.url);
@@ -29,7 +28,7 @@ const alternates = (Object.keys(languages) as Lang[]).map((l) => ({ l, href: new
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={preview ? 'noindex, nofollow' : 'max-image-preview:large'} />
-    <meta name="theme-color" content={home ? '#151014' : '#111318'} />
+    <meta name="theme-color" content="#110a0e" />
     <link rel="canonical" href={canonical} />
     {!bare && alternates.map((a) => <link rel="alternate" hreflang={a.l} href={a.href} />)}
     {!bare && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
@@ -43,9 +42,9 @@ const alternates = (Object.keys(languages) as Lang[]).map((l) => ({ l, href: new
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/inter-display-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={home ? '/fonts/inter-display-500.woff2' : '/fonts/inter-display-700.woff2'} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-display-500.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body class:list={{ bare, 'home-page': home }}>
+  <body class:list={{ bare }}>
     {!bare && <a class="skip-link" href="#contenido">{skip}</a>}
     {!bare && <Header />}
     <main id="contenido" tabindex="-1">
@@ -54,6 +53,8 @@ const alternates = (Object.keys(languages) as Lang[]).map((l) => ({ l, href: new
     {!bare && <Footer />}
 
     <script>
+      import '../scripts/site-motion';
+
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const observer = new IntersectionObserver((entries) => {
           for (const entry of entries) {

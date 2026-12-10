@@ -1,0 +1,26 @@
+﻿---
+interface Props { src: string; width: number; height: number; dark?: boolean }
+const { src, width, height, dark = false } = Astro.props;
+---
+<div class:list={['art-panel', { dark }]} aria-hidden="true">
+  <div class="art-grid"></div>
+  <div class="art-ring"></div>
+  <img src={src} alt="" width={width} height={height} fetchpriority="high" />
+</div>
+
+<style>
+  .art-panel { position: relative; display: grid; place-items: center; isolation: isolate; overflow: clip; aspect-ratio: 1.18; border-radius: 24px; background: #f6c8ae; }
+  .art-panel.dark { background: #271219; border: 1px solid #744c4d; }
+  .art-grid { position: absolute; inset: 0; background: linear-gradient(#5e283631 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg,#5e283631 1px, transparent 1px) 0 0 / 32px 32px; mask-image: radial-gradient(ellipse, #000 30%, transparent 74%); }
+  .dark .art-grid { opacity: .45; }
+  .art-ring { position: absolute; width: 71%; aspect-ratio: 1; border: 1px solid #8f534e79; border-radius: 50%; box-shadow: 0 0 0 15px #a4605120, 0 0 0 42px #a4605114; }
+  .dark .art-ring { border-color: #f3a48f55; }
+  img { position: relative; width: 87%; height: 87%; object-fit: contain; mix-blend-mode: multiply; }
+  .dark img { mix-blend-mode: normal; mask-image: radial-gradient(ellipse, #000 48%, transparent 75%); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready:not(.motion-paused)) .art-panel img { animation: art-enter 1.2s var(--ease) both; }
+    :global(.motion-ready:not(.motion-paused)) .art-ring { animation: circle-enter 1.4s var(--ease) both; }
+    @keyframes art-enter { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+    @keyframes circle-enter { from { opacity: 0; transform: scale(.72); } }
+  }
+</style>

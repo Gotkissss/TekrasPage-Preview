@@ -9,7 +9,7 @@ const en = { ...ui.en.notFound, home: '/en/' };
 <Base title={es.title} bare>
   <section class="nf">
     <h1 class="digits" aria-label="404"><span>4</span><span>0</span><span>4</span></h1>
-    <div class="copy">
+    <div class="copy" data-page-entrance>
       <h2 data-t="heading">{es.heading}</h2>
       <p class="lede" data-t="text">{es.text}</p>
       <a href="/" class="btn btn-light swap-host home" data-t-href="home">
@@ -34,18 +34,15 @@ const en = { ...ui.en.notFound, home: '/en/' };
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 30px;
+    gap: 28px;
     padding: 60px var(--gutter);
     color: #fff;
-    background:
-      radial-gradient(50% 60% at 80% 30%, rgba(110, 47, 56, 0.45), transparent 70%),
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
+    background: radial-gradient(ellipse at 80% 24%, #48202a, transparent 65%), var(--tekras-dark);
   }
-  .digits { display: flex; flex-direction: row; gap: 10px; font-family: var(--font-mono); font-weight: 600; font-size: 110px; line-height: 1; color: var(--color-brand-soft); }
+  .digits { display: flex; flex-direction: row; gap: 10px; font-family: var(--font-mono); font-weight: 600; font-size: clamp(78px, 26vw, 120px); line-height: 1; color: var(--tekras-peach); }
   .copy h2 { font-weight: 700; font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; }
   .lede { margin-top: 12px; font-size: 18px; line-height: 1.6; color: #b9bdc7; }
-  .home { margin-top: 34px; }
+  .home { margin-top: 34px; background: var(--tekras-peach); }
 
   @media (min-width: 810px) {
     .nf { flex-direction: row; align-items: center; justify-content: flex-start; gap: 74px; padding-left: 266px; }

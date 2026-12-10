@@ -1,0 +1,50 @@
+---
+import { useTranslations } from '../i18n';
+
+const { lang } = useTranslations(Astro.url);
+const technologies = [
+  ['cloudflare', 'Cloudflare'], ['github', 'GitHub'], ['docker', 'Docker'], ['kubernetes', 'Kubernetes'],
+  ['postgresql', 'PostgreSQL'], ['grafana', 'Grafana'], ['gitlab', 'GitLab'], ['terraform', 'Terraform'],
+];
+const label = lang === 'es' ? 'Tecnologías presentes en entornos empresariales' : 'Technologies found in enterprise environments';
+---
+<section class="technology" id="tecnologias" tabindex="-1" data-technology aria-labelledby="tecnologias-titulo">
+  <div class="wrap technology-label">
+    <h2 id="tecnologias-titulo">{label}</h2>
+  </div>
+  <div class="technology-window">
+    <div class="technology-track" data-loop>
+      {[false, true].map((duplicate) => (
+        <ul class:list={['technology-list', { duplicate }]} aria-hidden={duplicate ? 'true' : undefined} role="list" translate="no">
+          {technologies.map(([slug, name]) => (
+            <li><img src={`/technologies/${slug}.svg`} alt="" width="27" height="27" /><span>{name}</span></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .technology { background: #1d1017; color: #fff5ef; padding: 30px 0 38px; border-bottom: 1px solid #56343b; }
+  .technology-label h2 {
+    color: #e9c6b8;
+    font: 500 .76rem/1.5 var(--font-mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .technology-window { overflow: clip; }
+  .technology-track { display: flex; margin-top: 21px; }
+  .technology-list { display: flex; flex-wrap: wrap; column-gap: clamp(26px, 6vw, 90px); row-gap: 16px; padding-inline: var(--gutter); }
+  .technology-list li { display: flex; align-items: center; gap: 9px; font-size: clamp(1.13rem, 2.2vw, 1.8rem); font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+  .technology-list img { filter: invert(1); width: clamp(19px, 2.25vw, 28px); height: auto; }
+  .duplicate { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready:not(.motion-paused)) .technology-track { width: max-content; animation: ticker 26s linear infinite; }
+    :global(.motion-ready:not(.motion-paused)) .technology-list { flex-wrap: nowrap; padding: 0 clamp(26px, 6vw, 90px) 0 0; }
+    :global(.motion-ready:not(.motion-paused)) .duplicate { display: flex; }
+    :global(.motion-ready:not(.motion-paused)) .technology-window { mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent); }
+    .technology:not(.motion-in-view) .technology-track, .technology-window:hover .technology-track { animation-play-state: paused; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+  }
+</style>

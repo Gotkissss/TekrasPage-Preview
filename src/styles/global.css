@@ -198,3 +198,27 @@ header, footer, .hero, .dark, .feature-section { --focus-ring: #f5a3ac; }
   .has-reveal .reveal:not(.is-visible, :focus, :focus-within) { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
+
+
+/* Shared surfaces and motion controls for the Tekras redesign. */
+:root {
+  --tekras-dark: #110a0e;
+  --tekras-light: #fbf4ec;
+  --tekras-peach: #ffbb97;
+  --tekras-border: #e0cfc6;
+}
+body { background-color: var(--tekras-light); }
+:root.motion-paused { scroll-behavior: auto; }
+.motion-paused [data-loop] { animation-play-state: paused !important; }
+.motion-paused main :is(.reveal, .reveal *, [data-page-entrance] *) {
+  animation: none !important;
+  transition: none !important;
+}
+.motion-paused.has-reveal .reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready:not(.motion-paused) [data-page-entrance] > * { animation: page-rise 850ms var(--ease) both; }
+  .motion-ready:not(.motion-paused) [data-page-entrance] > :nth-child(2) { animation-delay: 110ms; }
+  .motion-ready:not(.motion-paused) [data-page-entrance] > :nth-child(3) { animation-delay: 220ms; }
+  .motion-ready:not(.motion-paused) [data-page-entrance] > :nth-child(4) { animation-delay: 300ms; }
+  @keyframes page-rise { from { opacity: 0; transform: translateY(26px); } }
+}

@@ -21,7 +21,7 @@ const es = {
       'Detectamos los riesgos antes de que se conviertan en incidentes y le explicamos cada hallazgo con claridad, para que sepa exactamente dónde actuar.',
     imageAlt: 'Ilustración de una fortaleza',
     heroEyebrow: 'Consultora de ciberseguridad',
-    heroTitle: ['Detecte riesgos.', 'Proteja sus accesos.'],
+    heroTitle: ['Ciberseguridad', 'a prueba.'],
     heroText:
       'Pruebas de penetración con un plan de corrección por prioridades y acceso seguro a sus sistemas críticos con Appgate ZTNA.',
     heroCta2: 'Ver servicios',
@@ -184,7 +184,7 @@ const en: UI = {
       'We spot risks before they turn into incidents and explain every finding clearly, so you know exactly where to act.',
     imageAlt: 'Illustration of a fortress',
     heroEyebrow: 'Cybersecurity consultancy',
-    heroTitle: ['Find security risks.', 'Protect access.'],
+    heroTitle: ['Cybersecurity', 'put to the test.'],
     heroText:
       'Penetration testing with a prioritized remediation plan and secure access to your critical systems with Appgate ZTNA.',
     heroCta2: 'View services',

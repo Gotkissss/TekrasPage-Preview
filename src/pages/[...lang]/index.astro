@@ -3,9 +3,11 @@ import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import Icon from '../../components/Icon.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
+import SignalHero from '../../components/SignalHero.astro';
+import TechnologyRibbon from '../../components/TechnologyRibbon.astro';
 import ProfileCard from '../../components/ProfileCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { site, services, standards, sampleReport, sampleAccessDesign } from '../../data/site';
+import { site, services, sampleReport, sampleAccessDesign } from '../../data/site';
 import { serviceDetails } from '../../data/service-details';
 import { langParams, useTranslations } from '../../i18n';
 
@@ -19,42 +21,20 @@ const flow = {
   en: { sub: 'Secure network access', user: 'User', apps: 'Applications', checks: ['Verified identity', 'Device posture checked', 'Only what’s authorized is visible'] },
 }[lang];
 ---
-<Base title={`Tekras · ${h.heroEyebrow}`} description={h.heroText} home>
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow on-dark" data-enter>{h.heroEyebrow}</span>
-          <h1 data-enter>{h.heroTitle[0]} <em>{h.heroTitle[1]}</em></h1>
-          <p class="hero-text" data-enter>{h.heroText}</p>
-          <div class="hero-actions" data-enter>
-            <Button href={path('/contact')} variant="light">{t.nav.cta}</Button>
-            <a href="#servicios" class="hero-more">{h.heroCta2} <span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-        <div class="hero-art" data-enter aria-hidden="true">
-          <img src="/images/tekras-perimeter.webp" alt="" width="1024" height="1024" fetchpriority="high" />
-        </div>
-      </div>
-      <div class="trust">
-        <p class="trust-label">{h.trustLabel}</p>
-        <ul class="trust-list" role="list" translate="no">
-          {standards.map((standard) => <li>{standard}</li>)}
-        </ul>
-      </div>
-    </div>
-  </section>
+<Base title={`Tekras · ${h.heroEyebrow}`} description={h.heroText}>
+  <SignalHero />
+  <TechnologyRibbon />
 
   <!-- Services -->
   <section class="section services-section" id="servicios" tabindex="-1">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">{h.servicesLabel}</span>
-        <h2 class="h-section reveal">{h.servicesTitle}</h2>
+        <h2 class="h-section show-title reveal">{h.servicesTitle}</h2>
         <p class="lead reveal">{h.servicesText}</p>
       </div>
       <div class="services">
-        {services.map((service) => <ServiceCard service={service} />)}
+        {services.map((service, index) => <ServiceCard service={service} index={index} />)}
       </div>
     </div>
   </section>
@@ -75,6 +55,9 @@ const flow = {
         </div>
       </div>
       <div class="report reveal">
+        <div class="report-preview" aria-hidden="true">
+          <img src={sampleReport.cover[lang]} alt="" width="480" height="621" loading="lazy" />
+        </div>
         <h3 class="report-label"><Icon name="doc" size={16} /> {h.report.label}</h3>
         <ol class="report-rows">
           {h.report.rows.map((r, i) => (
@@ -130,7 +113,7 @@ const flow = {
   </section>
 
   <!-- Process -->
-  <section class="section alt">
+  <section class="section process-section">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">{h.processLabel}</span>
@@ -192,105 +175,44 @@ const flow = {
 </Base>
 
 <style>
-  .hero {
-    --focus-ring: #f5a3ac;
-    overflow: clip;
-    background: radial-gradient(ellipse at 76% 45%, #27151e, transparent 65%), #151014;
-    color: #fff9f7;
-  }
-  .hero-inner { display: grid; min-height: calc(100svh - var(--header-height)); align-content: space-between; }
-  .hero-grid { display: grid; align-items: center; position: relative; padding-top: clamp(48px, 8vh, 100px); }
-  .hero-copy { position: relative; z-index: 1; display: grid; justify-items: start; gap: clamp(18px, 2.5vw, 30px); }
-  .hero h1 {
-    font-size: clamp(2.7rem, 5.45vw, 5.4rem);
-    font-weight: 500;
-    line-height: 1.02;
-    letter-spacing: -0.06em;
-    text-wrap: balance;
-  }
-  .hero h1 em { display: block; color: #f5a3ac; font-style: normal; }
-  .hero-text { max-width: 48ch; font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: #e1d0d5; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-  .hero-actions :global(.btn) { border-radius: 4px; background: #f8a7b1; color: #231018; }
-  .hero-actions :global(.btn:hover), .hero-actions :global(.btn:focus-visible) { background: #ffd3d8; transform: translateY(-2px); }
-  .hero-actions :global(.btn:active) { transform: translateY(1px); }
-  .hero-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
-  .hero-more span { transition: transform 280ms var(--ease); }
-  .hero-more:is(:hover, :focus-visible) { color: #f5a3ac; }
-  .hero-more:is(:hover, :focus-visible) span { transform: translateY(4px); }
-  .hero-art { position: relative; pointer-events: none; }
-  .hero-art img { display: block; width: 100%; height: auto; mask-image: radial-gradient(ellipse, #000 41%, transparent 71%); }
-  .trust { display: grid; gap: 10px 36px; padding: 22px 0 28px; border-top: 1px solid #63424c; }
-  .trust-label { font-size: 15px; color: #dfcbd1; }
-  .trust-list { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-  .trust-list li { font-family: var(--font-mono); font-size: clamp(0.78rem, 1.25vw, 1rem); color: #fff5f4; }
-
   @media (prefers-reduced-motion: no-preference) {
-    [data-enter] { animation: enter 800ms var(--ease) both; }
-    .hero h1 { animation-delay: 90ms; }
-    .hero-text { animation-delay: 170ms; }
-    .hero-actions { animation-delay: 240ms; }
-    .hero-art { animation: perimeter-enter 1100ms var(--ease) both; }
-    @keyframes enter { from { opacity: 0; transform: translateY(18px); } }
-    @keyframes perimeter-enter {
-      from { opacity: 0; transform: translateY(24px) scale(0.92); }
-    }
-
-    @supports (animation-timeline: scroll()) {
-      .hero-art img {
-        animation-name: perimeter-depth;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-duration: auto;
-        animation-timeline: scroll(root block);
-        animation-range: 0px 75svh;
-      }
-      @keyframes perimeter-depth {
-        from { transform: translateY(0) scale(1); }
-        to { transform: translateY(clamp(22px, 5vw, 66px)) scale(1.09); }
-      }
-    }
-
     .report.is-visible .report-rows > li {
-      animation: report-entry 520ms var(--ease) both;
+      animation: report-entry 640ms var(--ease) both;
       animation-delay: calc(150ms + var(--row-delay));
     }
     @keyframes report-entry {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(20px); }
     }
   }
-  @media (max-width: 809px) {
-    .hero-art { width: min(100%, 520px); justify-self: center; }
-  }
-  @media (max-width: 500px) {
-    .hero-grid { padding-top: 42px; }
-    .hero-actions { column-gap: 12px; }
-    .hero-actions :global(.btn) { padding-inline: 20px; }
-    .hero-art { width: min(100%, 330px); }
-  }
-  @media (min-width: 810px) {
-    .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); padding-block: 32px; }
-    .hero-art { width: 118%; margin-left: -9%; }
-    .trust { grid-template-columns: auto 1fr; align-items: center; }
-    .trust-list { justify-content: flex-end; }
-  }
 
-  .services-section, .about-section { background: #f7f3ed; }
-  .services { border-top: 1px solid #c7bab4; }
-  .feature-section { background: #271820; color: #fff7f7; }
-  .feature-section .eyebrow { color: #f5a3ac; }
+  .services-section, .about-section { background: #fbf1e8; }
+  .services-section .section-head { max-width: 900px; }
+  .show-title { font-size: clamp(3rem, 7.2vw, 7rem); line-height: .94; font-weight: 500; letter-spacing: -.072em; }
+  .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 760px) { .services { grid-template-columns: 1fr; } }
+  .feature-section { background: radial-gradient(ellipse at 85% 20%, #552735, transparent 70%), #231019; color: #fff7f7; }
+  .feature-section .eyebrow { color: #ffc39f; }
+  .feature-section .h-section, .appgate-section .h-section, .about-section .h-section {
+    font-size: clamp(2.5rem, 5vw, 5.45rem); font-weight: 500; line-height: .94; letter-spacing: -.065em;
+  }
   .feature-section .lead { color: #e1d0d5; }
   .feature-section .areas :global(svg) { color: #f5a3ac; }
   .appgate-section { background: #fffaf5; }
 
   /* ---------- Pentesting feature ---------- */
-  .feature { display: grid; gap: 48px; align-items: center; }
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
   .feature-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
   .areas { display: grid; grid-template-columns: 1fr; gap: 10px 24px; margin: 4px 0 8px; }
   .areas li { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 16px; }
   .areas :global(svg) { flex-shrink: 0; color: var(--color-brand); }
   .feature-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .report { padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fffaf5; color: var(--color-ink); }
+  .report { padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 20px; background: #fffaf5; color: var(--color-ink); }
+  .report-preview { display: grid; place-items: center; margin: -13px -9px 20px; height: clamp(132px, 21vw, 240px); overflow: clip; background: #e7b6a8; border-radius: 11px; }
+  .report-preview img { width: clamp(145px, 45%, 235px); height: auto; margin-top: 27px; box-shadow: -12px 13px 30px #57263557; transform: rotate(-9deg) translateY(8%); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready:not(.motion-paused)) .report.is-visible .report-preview img { animation: report-cover 1.1s var(--ease) both; }
+    @keyframes report-cover { from { opacity: 0; transform: rotate(-2deg) translateY(44%); } }
+  }
   .report-label { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
   .report-label :global(svg) { color: var(--color-brand); }
   .report-rows { display: flex; flex-direction: column; margin-top: 12px; }
@@ -309,12 +231,12 @@ const flow = {
   .sev-3 { background: #ebf3ee; color: #2f6b45; }
 
   /* ---------- Appgate ---------- */
-  .appgate { display: grid; gap: 48px; align-items: center; }
+  .appgate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
   .appgate-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
   .checks { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 8px; }
   .checks li { display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--color-ink); }
   .check { display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; background: var(--color-brand); color: #fff; }
-  .appgate-card { padding: 32px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; box-shadow: 0 30px 60px -40px rgba(17, 19, 24, 0.35); }
+  .appgate-card { padding: 32px 24px; border: 1px solid #dec6b8; border-radius: 20px; background: #fff4e9; box-shadow: 0 30px 60px -40px rgba(17, 19, 24, 0.35); }
   .appgate-logo { width: 150px; height: auto; }
   .appgate-sub { margin-top: 8px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
   .flow { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
@@ -352,8 +274,9 @@ const flow = {
   .flow-checks :global(svg) { color: var(--color-brand); }
 
   /* ---------- Process ---------- */
+  .process-section { background: #f0d8ca; }
   .tracks { display: grid; gap: 16px; }
-  .track { display: flex; flex-direction: column; padding: 28px 24px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; }
+  .track { display: flex; flex-direction: column; padding: 28px 24px; border: 1px solid #dcbdaf; border-radius: 20px; background: #fff8f1; }
   .track-head { display: flex; align-items: center; gap: 14px; }
   .track-head h3 { font-weight: 600; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
   .track-steps { display: flex; flex-direction: column; margin: 16px 0 20px; }
@@ -371,7 +294,7 @@ const flow = {
   .commit-list p { margin-top: 2px; font-size: 15px; line-height: 1.55; color: var(--color-body); }
 
   /* ---------- About ---------- */
-  .about { display: grid; gap: 48px; align-items: center; }
+  .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
   .about-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
   .about-direct { padding-left: 16px; border-left: 2px solid var(--color-brand); font-size: 16px; line-height: 1.6; color: var(--color-ink); }
   .talk { display: flex; flex-direction: column; gap: 22px; padding: 28px; border: 1px solid var(--color-line); border-radius: 4px; background: #fff; }
@@ -379,6 +302,7 @@ const flow = {
   .talk-list { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid var(--color-line); }
   .talk-list li { display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 15px; }
   .talk-list :global(svg) { color: var(--color-brand); }
+  .talk-list a { min-width: 0; overflow-wrap: anywhere; }
   .talk-list a:hover { color: var(--color-brand); }
 
   .report-num, .step-num { font-variant-numeric: tabular-nums; }

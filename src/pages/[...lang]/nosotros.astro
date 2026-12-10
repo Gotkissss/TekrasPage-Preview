@@ -1,5 +1,6 @@
 ---
 // "Nosotros / About": story, mission & vision, values, team, and the technology and standards we work with.
+import EditorialArt from '../../components/EditorialArt.astro';
 import Base from '../../layouts/Base.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import CtaBand from '../../components/CtaBand.astro';
@@ -110,11 +111,14 @@ const team = [
 <Base title={copy.title} description={copy.intro}>
   <!-- Hero -->
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <span class="eyebrow on-dark">{copy.label}</span>
-      <h1 class="h-display">{copy.heading}</h1>
-      <p class="intro">{copy.intro}</p>
+      <div class="hero-copy" data-page-entrance>
+        <span class="eyebrow on-dark">{copy.label}</span>
+        <h1 class="h-display">{copy.heading}</h1>
+        <p class="intro">{copy.intro}</p>
+        <a class="team-link" href="#equipo">{lang === 'es' ? 'Conozca al equipo' : 'Meet the Team'} <span aria-hidden="true">↓</span></a>
+      </div>
+      <EditorialArt src="/images/about-fortress-cropped.png" width={368} height={391} />
     </div>
   </section>
 
@@ -131,12 +135,12 @@ const team = [
     <SectionLabel text={copy.purposeLabel} />
     <div class="purpose">
       <article class="purpose-card reveal">
-        <span class="purpose-num">01</span>
+        <span class="purpose-num" aria-hidden="true">01</span>
         <h2>{copy.mission}</h2>
         <p>{copy.missionText}</p>
       </article>
       <article class="purpose-card dark reveal">
-        <span class="purpose-num">02</span>
+        <span class="purpose-num" aria-hidden="true">02</span>
         <h2>{copy.vision}</h2>
         <p>{copy.visionText}</p>
       </article>
@@ -152,7 +156,7 @@ const team = [
     <ul class="values">
       {copy.values.map((v, i) => (
         <li class="value reveal" style={`--delay:${i * 100}ms`}>
-          <span class="value-num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="value-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <h3>{v.title}</h3>
           <p>{v.text}</p>
         </li>
@@ -161,7 +165,7 @@ const team = [
   </section>
 
   <!-- Team -->
-  <section class="block">
+  <section class="block team-block" id="equipo" tabindex="-1">
     <div class="block-head">
       <SectionLabel text={copy.teamLabel} />
       <h2 class="block-title reveal">{copy.teamTitle}</h2>
@@ -170,7 +174,7 @@ const team = [
       {team.map((m, i) => (
         <li class="member reveal" style={`--delay:${i * 120}ms`}>
           <span class="avatar">
-            {m.photo ? <img src={`${m.photo}-480.jpg`} srcset={`${m.photo}-240.jpg 240w, ${m.photo}-480.jpg 480w, ${m.photo}-720.jpg 720w`} sizes="(min-width: 1200px) 240px, 200px" alt={m.name} width="240" height="240" loading="lazy" /> : <span class="initials">{m.name.split(' ').map((w) => w[0]).join('')}</span>}
+            {m.photo ? <img src={`${m.photo}-480.jpg`} srcset={`${m.photo}-240.jpg 240w, ${m.photo}-480.jpg 480w, ${m.photo}-720.jpg 720w`} sizes="(min-width: 1250px) 380px, (min-width: 810px) 30vw, 80vw" alt={m.name} width="240" height="240" loading="lazy" /> : <span class="initials">{m.name.split(' ').map((w) => w[0]).join('')}</span>}
           </span>
           <h3>{m.name}</h3>
           <p>{m.role}</p>
@@ -215,21 +219,20 @@ const team = [
   /* ---------- Shared ---------- */
   .block { max-width: 1312px; margin: 112px auto 0; padding: 0 var(--gutter); }
   .block-head { display: flex; flex-direction: column; gap: 16px; margin-bottom: 44px; }
-  .block-title { max-width: 820px; font-weight: 700; font-size: 30px; line-height: 1.15; letter-spacing: -0.03em; }
+  .block-title { max-width: 930px; font-weight: 500; font-size: clamp(2.6rem, 6vw, 6rem); line-height: .96; letter-spacing: -.068em; }
 
   /* ---------- Hero ---------- */
-  .hero { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; padding: 48px 0 88px; }
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(55% 80% at 90% 10%, rgba(110, 47, 56, 0.5), transparent 70%),
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
-    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  .hero { background: radial-gradient(ellipse at 85% 15%, #3d1c27, transparent 72%), var(--tekras-dark); color: #fff5ec; padding: 58px 0 76px; }
+  .hero-inner { display: grid; gap: clamp(30px, 6vw, 88px); align-items: center; }
+  .hero-copy { display: grid; gap: 22px; justify-items: start; }
+  .hero .eyebrow { color: var(--tekras-peach); }
+  .hero h1 { font-size: clamp(3.3rem, 7vw, 7.8rem); font-weight: 500; line-height: .92; letter-spacing: -.074em; }
+  .intro { max-width: 50ch; font-size: clamp(1.05rem, 1.45vw, 1.25rem); line-height: 1.55; color: #f0d9d1; }
+  .team-link { min-height: 44px; display: inline-flex; align-items: center; gap: 12px; color: #ffd0b8; font-weight: 600; }
+  .team-link:is(:hover,:focus-visible) { text-decoration: underline; }
+  @media (min-width: 810px) {
+    .hero-inner { grid-template-columns: 1.12fr .88fr; }
   }
-  .hero-inner { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  .intro { max-width: 720px; font-size: 18px; line-height: 1.65; color: #b9bdc7; }
 
   /* ---------- About ---------- */
   .about { display: grid; gap: 24px; }
@@ -239,7 +242,7 @@ const team = [
 
   /* ---------- Mission & Vision ---------- */
   .purpose { display: grid; gap: 16px; margin-top: 24px; }
-  .purpose-card { display: flex; flex-direction: column; padding: 36px 28px; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface-alt); min-height: 280px; }
+  .purpose-card { display: flex; flex-direction: column; padding: 36px 28px; border: 1px solid var(--color-line); border-radius: var(--radius); background: #f4d4c4; min-height: 280px; }
   .purpose-card.dark { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
   .purpose-num { font-family: var(--font-mono); font-weight: 600; font-size: 15px; color: var(--color-brand); }
   .purpose-card.dark .purpose-num { color: var(--color-brand-soft); }
@@ -257,23 +260,13 @@ const team = [
 
   /* ---------- Team ---------- */
   .team { display: grid; grid-template-columns: 1fr; gap: 20px; }
-  .member { display: flex; flex-direction: column; align-items: center; padding: 36px 24px; border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; text-align: center; transition: border-color 0.3s, box-shadow 0.4s, transform 0.4s var(--ease); }
-  .member:hover { border-color: #d9d3cd; box-shadow: 0 24px 48px -30px rgba(17, 19, 24, 0.3); transform: translateY(-4px); }
-  .avatar {
-    display: grid;
-    place-items: center;
-    width: 168px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 0 0 1px var(--color-line), 0 0 0 6px var(--color-surface-alt);
-  }
-  /* the hand-drawn portraits are the one artistic signature kept from the original brand */
-  .avatar img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+  .member { display: flex; flex-direction: column; min-width: 0; padding: 10px 10px 24px; border: 1px solid var(--tekras-border); border-radius: 22px; background: #fff9f1; }
+  .avatar { display: grid; place-items: center; width: 100%; aspect-ratio: 1.04; border-radius: 15px; overflow: hidden; background: #f0ddd0; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform 650ms var(--ease); }
+  @media (prefers-reduced-motion: no-preference) { .member:hover img { transform: scale(1.045); } }
   .initials { font-family: var(--font-mono); font-weight: 600; font-size: 40px; color: var(--color-brand); }
-  .member h3 { margin-top: 24px; font-weight: 600; font-size: 19px; letter-spacing: -0.02em; }
-  .member p { margin-top: 4px; font-size: 14px; color: var(--color-muted); }
+  .member h3 { margin: 20px 12px 0; font-weight: 600; font-size: clamp(1.4rem, 2.3vw, 2rem); letter-spacing: -.045em; }
+  .member p { margin: 4px 12px 0; font-size: 14px; color: var(--color-muted); }
 
   /* ---------- Technology & standards ---------- */
   .tech-text { max-width: 680px; font-size: 17px; line-height: 1.65; color: var(--color-body); }
@@ -293,7 +286,6 @@ const team = [
   /* ---------- Tablet / desktop ---------- */
   @media (min-width: 810px) {
     .block { margin-top: 136px; }
-    .block-title { font-size: 40px; }
     .hero { padding: 72px 0 112px; }
     .intro { font-size: 19px; }
     .lead { font-size: 28px; }
@@ -306,8 +298,6 @@ const team = [
     .tech-card { padding: 40px; }
   }
   @media (min-width: 1200px) {
-    .block-title { font-size: 44px; }
-    .avatar { width: 200px; }
     .values { grid-template-columns: repeat(4, 1fr); column-gap: 32px; border-bottom: 1px solid var(--color-line); }
     .value { padding: 36px 0 44px; border-bottom: 0; }
   }

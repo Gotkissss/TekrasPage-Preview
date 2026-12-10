@@ -1,0 +1,204 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { standards } from '../data/site';
+import { useTranslations } from '../i18n';
+
+const { lang, t, path } = useTranslations(Astro.url);
+const h = t.home;
+---
+<section class="signal" data-signal>
+  <div class="signal-stage">
+    <div class="signal-field" aria-hidden="true">
+      <div class="signal-art" data-signal-art>
+        <div class="signal-depth">
+          <div class="signal-look">
+            <img class="signal-corona" src="/images/tekras-corona.webp" alt="" width="1200" height="1200" fetchpriority="high" />
+            <canvas data-particles></canvas>
+            <div class="signal-orbit" data-loop></div>
+            <div class="signal-orbit secondary" data-loop></div>
+            <img class="signal-mark" src="/logo-mark-large.svg" alt="" width="198" height="198" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap signal-content">
+      <div class="signal-copy">
+        <p class="signal-kicker" data-arrive>{h.heroEyebrow}</p>
+        <h1>
+          {h.heroTitle.map((line, index) => (
+            <span class="line"><span data-arrive style={`--entry-delay: ${index * 145 + 100}ms`}>{line}</span></span>
+          ))}
+        </h1>
+        <p class="signal-description" data-arrive style="--entry-delay:350ms">{h.heroText}</p>
+        <div class="signal-actions" data-arrive style="--entry-delay:460ms">
+          <Button href={path('/contact')} variant="light">{t.nav.cta}</Button>
+          <a href="#servicios" class="signal-next">{h.heroCta2} <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="signal-standards">
+        <span>{lang === 'es' ? 'Marcos de referencia' : 'Reference frameworks'}</span>
+        <ul role="list" translate="no">{standards.map((standard) => <li>{standard}</li>)}</ul>
+        <a href="#tecnologias" aria-label={lang === 'es' ? 'Ver tecnologías' : 'See technologies'} class="signal-down"><Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+    <div class="signal-progress" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  .signal {
+    --signal-progress: 0;
+    --look-x: 0px;
+    --look-y: 0px;
+    --focus-ring: #ffbb97;
+    color: #fff6ef;
+    background: #110a0e;
+  }
+  .signal-stage { position: relative; isolation: isolate; overflow: clip; }
+  .signal-content {
+    position: relative;
+    min-height: calc(100svh - var(--header-height));
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .signal-copy { align-self: center; padding-block: 72px; position: relative; z-index: 1; }
+  .signal-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffb393;
+    font: 600 .82rem/1.4 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .signal-kicker::before { content: ''; width: 26px; height: 1px; background: currentColor; }
+  h1 { font-size: clamp(3.35rem, 8.4vw, 9rem); line-height: .91; font-weight: 500; letter-spacing: -.078em; }
+  .line { display: block; overflow: clip; padding: .06em .13em .12em 0; }
+  .line > span { display: block; }
+  .line:last-child { color: #ffb08f; }
+  .signal-description { max-width: 37ch; margin-top: 26px; font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: #efd9d2; }
+  .signal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 26px; }
+  .signal-actions :global(.btn) { background: #ffbb97; color: #241216; }
+  .signal-actions :global(.btn:hover), .signal-actions :global(.btn:focus-visible) { background: #ffe3d0; }
+  .signal-next { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+  .signal-next span { transition: transform 250ms var(--ease); }
+  .signal-next:is(:hover, :focus-visible) span { transform: translateY(4px); }
+
+  .signal-field {
+    z-index: -1;
+    overflow: clip;
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 72% 48%, #371019, transparent 65%),
+      radial-gradient(ellipse at 4% 100%, #220d16, transparent 49%), #110a0e;
+  }
+  .signal-field::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #110a0e 2%, #110a0e 22%, #110a0ec9 37%, transparent 63%),
+      linear-gradient(0deg, #110a0e 0%, transparent 24% 86%, #110a0e8c);
+    pointer-events: none;
+  }
+  .signal-art {
+    position: absolute;
+    width: clamp(680px, 78vw, 1260px);
+    aspect-ratio: 1;
+    top: 49%;
+    left: 72%;
+    transform: translate(-50%, -50%);
+  }
+  .signal-depth {
+    width: 100%;
+    height: 100%;
+    transform: translate3d(calc(-10vw * var(--signal-progress)), calc(6vh * var(--signal-progress)), 0)
+      scale(calc(1 + .37 * var(--signal-progress)));
+  }
+  .signal-look {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: translate3d(var(--look-x), var(--look-y), 0);
+    transition: transform 740ms cubic-bezier(.1, .65, .22, 1);
+  }
+  .signal-corona, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .signal-corona { mask-image: radial-gradient(ellipse, #000 36%, transparent 72%); }
+  canvas { display: block; }
+  .signal-orbit {
+    position: absolute;
+    inset: 13%;
+    border-radius: 50%;
+    background: conic-gradient(from 45deg, transparent 47%, #ff9d6866 67%, #ffe5bb 74%, transparent 75%);
+    mask-image: radial-gradient(closest-side, transparent 97.9%, black 98.4% 99.3%, transparent);
+  }
+  .signal-orbit.secondary {
+    inset: 8%;
+    background: conic-gradient(from 220deg, transparent 68%, #ff9c69bd 76%, transparent 77%);
+    mask-image: radial-gradient(closest-side, transparent 98.3%, black 98.6% 99.3%, transparent);
+  }
+  .signal-mark {
+    position: absolute;
+    width: 16%;
+    height: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    filter: brightness(0) invert(1) drop-shadow(0 0 22px #ffad8a8e);
+  }
+
+  .signal-standards {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 28px;
+    padding-block: 18px;
+    border-top: 1px solid #59343a;
+    font-size: .87rem;
+    color: #ddc3bd;
+  }
+  .signal-standards ul { display: flex; flex-wrap: wrap; column-gap: clamp(14px, 3vw, 32px); color: #fff2eb; font: 500 .79rem/1.8 var(--font-mono); }
+  .signal-down { display: none; margin-left: auto; width: 44px; height: 44px; place-items: center; border: 1px solid #825955; border-radius: 50%; }
+  .signal-down :global(svg) { transform: rotate(90deg); }
+  .signal-down:hover { background: #fbb696; color: #231018; }
+  .signal-progress { height: 2px; position: absolute; inset: auto 0 0; transform: scaleX(var(--signal-progress)); transform-origin: left; background: #ffb393; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready:not(.motion-paused)) [data-arrive] { animation: arrive 960ms var(--ease) var(--entry-delay, 0ms) both; }
+    :global(.motion-ready:not(.motion-paused)) .line [data-arrive] { animation-name: rise; }
+    :global(.motion-ready:not(.motion-paused)) .signal-depth { animation: light-in 1.45s var(--ease) both; }
+    :global(.motion-ready) .signal-orbit { animation: orbit 11s linear infinite; }
+    :global(.motion-ready) .signal-orbit.secondary { animation: orbit 17s linear infinite reverse; }
+    .signal:not(.motion-in-view) [data-loop] { animation-play-state: paused; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(105%); } }
+    @keyframes light-in { from { opacity: .15; } }
+    @keyframes orbit { to { transform: rotate(1turn); } }
+  }
+
+  @media (min-width: 860px) {
+    .signal-down { display: grid; }
+    .signal-copy { transform: translateY(calc(-26px * var(--signal-progress))); }
+  }
+  @media (min-width: 860px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready) .signal-stage { position: sticky; top: var(--header-height); min-height: calc(100svh - var(--header-height)); }
+    :global(.motion-ready) .signal { min-height: calc(156svh - var(--header-height)); }
+  }
+  @media (max-width: 859px) {
+    .signal-content { min-height: auto; }
+    .signal-copy { padding-block: 56px min(67vw, 400px); }
+    h1 { font-size: clamp(2.65rem, 9.9vw, 5.7rem); }
+    .signal-art { width: min(130vw, 665px); top: auto; bottom: -22px; left: 57%; transform: translateX(-50%); }
+    .signal-depth { transform: translateY(calc(32px * var(--signal-progress))) scale(calc(1 + .08 * var(--signal-progress))); }
+    .signal-field::after { background: linear-gradient(#110a0e 3%, #110a0eea 27%, transparent 59% 87%, #110a0e); }
+    .signal-standards { gap: 5px 14px; }
+  }
+  @media (max-width: 420px) {
+    .signal-actions { gap: 5px 14px; }
+    .signal-actions :global(.btn) { padding-inline: 16px; }
+    .signal-description { margin-top: 17px; }
+  }
+</style>

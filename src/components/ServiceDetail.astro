@@ -1,5 +1,6 @@
 ---
 // Full service page: dark hero with key facts, scope title beside the overview above a full-width grid, process, deliverables, other services, CTA band.
+import EditorialArt from './EditorialArt.astro';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
 import CtaBand from './CtaBand.astro';
@@ -25,15 +26,14 @@ const others = services.filter((x) => x.slug !== service.slug);
 ---
 <!-- Hero -->
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-inner">
-    <nav class="crumbs" aria-label="Breadcrumb">
+    <nav class="crumbs" aria-label={lang === 'es' ? 'Ruta de navegación' : 'Breadcrumb'}>
       <a href={`${path('/')}#servicios`}>{s.label}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{title}</span>
     </nav>
     <div class="hero-grid">
-      <div class="hero-main">
+      <div class="hero-main" data-page-entrance>
         <span class="icon-tile hero-icon"><Icon name={service.icon} size={28} /></span>
         <h1 class="h-display">{title}</h1>
         <p class="hero-summary">{service.summary[lang]}</p>
@@ -42,20 +42,29 @@ const others = services.filter((x) => x.slug !== service.slug);
           <a href={`mailto:${site.email}`} class="hero-mail"><Icon name="mail" size={17} /> {site.email}</a>
         </div>
       </div>
-      <dl class="facts">
-        {d.highlights.map((h) => (
-          <div class="fact">
-            <dt>{h.label[lang]}</dt>
-            <dd>{h.value[lang]}</dd>
-          </div>
-        ))}
-      </dl>
+      <EditorialArt src={service.image} width={service.slug === 'pentesting' ? 1365 : 1024} height={service.slug === 'pentesting' ? 768 : 1024} />
     </div>
+    <dl class="facts">
+      {d.highlights.map((h) => (
+        <div class="fact">
+          <dt>{h.label[lang]}</dt>
+          <dd>{h.value[lang]}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
 </section>
+<div class="service-content">
+<nav class="service-nav" data-service-nav aria-label={lang === 'es' ? 'En esta página' : 'On this page'}>
+  <ul class="wrap">
+    <li><a href="#alcance">{label.scope}</a></li>
+    <li><a href="#proceso">{label.process}</a></li>
+    <li><a href="#entregables">{label.deliverables}</a></li>
+  </ul>
+</nav>
 
 <!-- Overview + scope -->
-<section class="section">
+<section class="section scope-section" id="alcance" tabindex="-1">
   <div class="wrap scope-layout">
     <div class="scope-intro">
       <div class="scope-title">
@@ -77,7 +86,7 @@ const others = services.filter((x) => x.slug !== service.slug);
 </section>
 
 <!-- Process -->
-<section class="section alt" id="proceso">
+<section class="section alt" id="proceso" tabindex="-1">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{label.process}</span>
@@ -87,7 +96,7 @@ const others = services.filter((x) => x.slug !== service.slug);
     <ol class="process" style={`--steps:${d.process.length}`}>
       {d.process.map((step, n) => (
         <li class="step reveal" style={`--delay:${n * 80}ms`}>
-          <span class="step-num">{String(n + 1).padStart(2, '0')}</span>
+          <span class="step-num" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>
           <h3>{step.title[lang]}</h3>
           <p>{step.text[lang]}</p>
         </li>
@@ -97,7 +106,7 @@ const others = services.filter((x) => x.slug !== service.slug);
 </section>
 
 <!-- Deliverables -->
-<section class="section">
+<section class="section" id="entregables" tabindex="-1">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{label.deliverables}</span>
@@ -166,38 +175,72 @@ const others = services.filter((x) => x.slug !== service.slug);
     </div>
   </div>
 </nav>
+</div>
 
 <CtaBand title={d.cta.title[lang]} text={d.cta.text[lang]} href={contactHref} button={button} />
 
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-service-nav]');
+  if (nav) {
+    const controls = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')).flatMap((link) => {
+      const section = document.getElementById(link.hash.slice(1));
+      return section ? [{ section, link }] : [];
+    });
+    let current: HTMLAnchorElement | undefined;
+    let scheduled = false;
+    const update = () => {
+      scheduled = false;
+      const edge = nav.getBoundingClientRect().bottom + 24;
+      const next = controls.findLast(({ section }) => section.getBoundingClientRect().top <= edge)?.link;
+      if (current === next) return;
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+    };
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+</script>
+
 <style>
   /* ---------- Hero ---------- */
-  .hero { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; padding: 40px 0 64px; }
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(55% 80% at 90% 10%, rgba(110, 47, 56, 0.5), transparent 70%),
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
-    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  .hero { overflow: clip; background: radial-gradient(ellipse at 80% 25%, #411d27, transparent 68%), var(--tekras-dark); color: #fff6ec; padding: 36px 0 58px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 9px; font: 500 .8rem/1.6 var(--font-mono); color: #e0b9aa; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs [aria-current] { color: #ffefe5; }
+  .hero-grid { display: grid; gap: 32px; align-items: center; margin-top: 38px; }
+  .hero-main { display: grid; align-items: start; justify-items: start; gap: 20px; }
+  .hero-icon { width: 54px; height: 54px; border-radius: 50%; background: #603340; color: #ffbd9d; }
+  .hero h1 { font-size: clamp(3.5rem, 7.6vw, 8rem); font-weight: 500; line-height: .9; letter-spacing: -.07em; }
+  .hero-summary { max-width: 54ch; font-size: clamp(1.05rem, 1.5vw, 1.27rem); line-height: 1.5; color: #ead5cc; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 23px; }
+  .hero-actions :global(.btn) { background: var(--tekras-peach); color: #251319; }
+  .hero-actions :global(.btn:hover) { background: #ffe2d2; }
+  .hero-mail { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #ffdccd; }
+  .hero-mail:hover { text-decoration: underline; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 14px 24px; margin-top: 34px; border-top: 1px solid #7a5152; }
+  .fact { padding-top: 15px; }
+  .fact dt { font: 600 .72rem/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #ffba9e; }
+  .fact dd { margin-top: 5px; font-weight: 500; font-size: 1.02rem; }
+  .service-nav { position: sticky; top: var(--header-height); z-index: 9; background: #f1dbce; border-bottom: 1px solid #d9bab0; }
+  .service-nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 23px; }
+  .service-nav a { position: relative; display: inline-flex; min-height: 52px; align-items: center; color: #622b37; font-weight: 600; }
+  .service-nav a::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; transform: scaleX(0); transition: transform 360ms var(--ease); }
+  .service-nav a:is(:hover,:focus-visible,[aria-current])::after { transform: scaleX(1); }
+  #alcance, #proceso, #entregables { scroll-margin-block-start: 55px; }
+  @media (max-width: 400px) {
+    .service-nav ul { gap: 0 12px; }
+    .service-nav a { font-size: .84rem; }
   }
-  .hero-inner { position: relative; }
-  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.06em; color: #8b909b; }
-  .crumbs a { transition: color 0.2s; }
-  .crumbs a:hover { color: #fff; }
-  .crumbs [aria-current] { color: #d5d8de; }
-  .hero-grid { display: grid; gap: 48px; align-items: center; margin-top: 40px; }
-  .hero-main { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-  .hero-icon { width: 56px; height: 56px; border-radius: 14px; background: rgba(212, 132, 140, 0.14); color: var(--color-brand-soft); }
-  .hero-summary { max-width: 680px; font-size: 18px; line-height: 1.65; color: #b9bdc7; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 8px; }
-  .hero-mail { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: #d5d8de; transition: color 0.2s; }
-  .hero-mail:hover { color: #fff; }
-  .facts { display: grid; grid-template-columns: 1fr; padding: 8px 24px; border: 1px solid var(--color-line-dark); border-radius: 18px; background: rgba(255, 255, 255, 0.04); }
-  .fact { padding: 18px 0; }
-  .fact + .fact { border-top: 1px solid var(--color-line-dark); }
-  .fact dt { font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #8b909b; }
-  .fact dd { margin-top: 6px; font-weight: 600; font-size: 17px; line-height: 1.4; color: #fff; }
+  .scope-section { background: #fff7ee; }
+  .h-section { font-size: clamp(2.5rem, 5.5vw, 5.75rem); font-weight: 500; line-height: .96; letter-spacing: -.064em; }
 
   /* ---------- Overview + scope ---------- */
   .scope-layout { display: flex; flex-direction: column; gap: 40px; }
@@ -205,13 +248,12 @@ const others = services.filter((x) => x.slug !== service.slug);
   .scope-title { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .scope-overview { font-size: 17px; line-height: 1.65; color: var(--color-body); }
   .scope { display: grid; gap: 16px; }
-  .scope-card { padding: 28px; border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; transition: border-color 0.3s, box-shadow 0.4s, transform 0.4s var(--ease); }
+  .scope-card { padding: 32px; border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; transition: border-color 0.3s, box-shadow 0.4s, transform 0.4s var(--ease); }
   .scope-card:hover { border-color: #d9d3cd; box-shadow: 0 20px 40px -28px rgba(17, 19, 24, 0.3); transform: translateY(-4px); }
   .scope-card h3 { margin-top: 20px; font-weight: 600; font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; }
   .scope-card p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--color-body); }
 
   /* ---------- Process ---------- */
-  #proceso { scroll-margin-top: 68px; }
   .process { display: grid; gap: 0; }
   .step { position: relative; padding: 0 0 32px 32px; border-left: 1px solid var(--color-line); }
   .step:last-child { padding-bottom: 0; }
@@ -223,10 +265,10 @@ const others = services.filter((x) => x.slug !== service.slug);
   /* ---------- Deliverables ---------- */
   .deliverables { display: grid; gap: 16px; }
   .deliverable { display: flex; flex-direction: column; padding: 32px; border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; }
-  .deliverable.dark { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+  .deliverable.dark { background: #301b22; border-color: #301b22; color: #fff; }
   .deliverable.dark .icon-tile { background: rgba(212, 132, 140, 0.14); color: var(--color-brand-soft); }
   .deliverable-eyebrow { margin-top: 24px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
-  .deliverable.dark .deliverable-eyebrow { color: #8b909b; }
+  .deliverable.dark .deliverable-eyebrow { color: #e6b6a5; }
   .deliverable h3 { margin-top: 10px; font-weight: 700; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
   .deliverable-text { margin-top: 14px; font-size: 15px; line-height: 1.65; color: var(--color-body); }
   .deliverable.dark .deliverable-text { color: #b9bdc7; }
@@ -260,10 +302,8 @@ const others = services.filter((x) => x.slug !== service.slug);
 
   @media (min-width: 810px) {
     .hero { padding: 56px 0 88px; }
-    .hero-grid { margin-top: 56px; }
+    .hero-grid { margin-top: 48px; grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); }
     .hero-summary { font-size: 20px; }
-    .facts { grid-template-columns: 1fr 1fr; column-gap: 32px; }
-    .fact:nth-child(2) { border-top: 0; }
     .scope { grid-template-columns: 1fr 1fr; gap: 20px; }
     .deliverables { grid-template-columns: 1fr 1fr; gap: 20px; }
     .deliverable { padding: 40px; }
@@ -275,8 +315,6 @@ const others = services.filter((x) => x.slug !== service.slug);
   }
   @media (min-width: 1200px) {
     .hero-grid { grid-template-columns: 1.3fr 1fr; gap: 72px; }
-    .facts { grid-template-columns: 1fr; }
-    .fact:nth-child(2) { border-top: 1px solid var(--color-line-dark); }
     .scope-layout { gap: 56px; }
     .scope-intro { grid-template-columns: 1fr 1fr; gap: 72px; align-items: end; }
     .scope { grid-template-columns: repeat(3, 1fr); }
