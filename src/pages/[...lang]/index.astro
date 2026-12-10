@@ -78,7 +78,7 @@ const flow = {
         <h3 class="report-label"><Icon name="doc" size={16} /> {h.report.label}</h3>
         <ol class="report-rows">
           {h.report.rows.map((r, i) => (
-            <li>
+            <li style={`--row-delay: ${i * 100}ms`}>
               <span class="report-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h4>{r.title}</h4>
@@ -202,7 +202,7 @@ const flow = {
   .hero-grid { display: grid; align-items: center; position: relative; padding-top: clamp(48px, 8vh, 100px); }
   .hero-copy { position: relative; z-index: 1; display: grid; justify-items: start; gap: clamp(18px, 2.5vw, 30px); }
   .hero h1 {
-    font-size: clamp(2.8rem, 5.45vw, 5.4rem);
+    font-size: clamp(2.7rem, 5.45vw, 5.4rem);
     font-weight: 500;
     line-height: 1.02;
     letter-spacing: -0.06em;
@@ -232,10 +232,38 @@ const flow = {
     .hero-actions { animation-delay: 240ms; }
     .hero-art { animation: perimeter-enter 1100ms var(--ease) both; }
     @keyframes enter { from { opacity: 0; transform: translateY(18px); } }
-    @keyframes perimeter-enter { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+    @keyframes perimeter-enter {
+      from { opacity: 0; transform: translateY(24px) scale(0.92); }
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .hero-art img {
+        animation: perimeter-depth linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 75svh;
+      }
+      @keyframes perimeter-depth {
+        from { transform: translateY(0) scale(1); }
+        to { transform: translateY(clamp(22px, 5vw, 66px)) scale(1.09); }
+      }
+    }
+
+    .report.is-visible .report-rows > li {
+      animation: report-entry 520ms var(--ease) both;
+      animation-delay: calc(150ms + var(--row-delay));
+    }
+    @keyframes report-entry {
+      from { opacity: 0; transform: translateY(10px); }
+    }
   }
   @media (max-width: 809px) {
     .hero-art { width: min(100%, 520px); justify-self: center; }
+  }
+  @media (max-width: 500px) {
+    .hero-grid { padding-top: 42px; }
+    .hero-actions { column-gap: 12px; }
+    .hero-actions :global(.btn) { padding-inline: 20px; }
+    .hero-art { width: min(100%, 330px); }
   }
   @media (min-width: 810px) {
     .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); padding-block: 32px; }
@@ -300,7 +328,16 @@ const flow = {
       opacity: 0;
       animation: access-flow 850ms 370ms var(--ease) both;
     }
-    .appgate-card.is-visible .flow-line:nth-of-type(2)::after { animation-delay: 650ms; }
+    .appgate-card.is-visible .flow-line:nth-of-type(2)::after { animation-delay: 780ms; }
+    .appgate-card.is-visible .flow-node.brand :global(.icon-tile) {
+      animation: access-node 420ms 760ms var(--ease) both;
+    }
+    .appgate-card.is-visible .flow-node:last-child :global(.icon-tile) {
+      animation: access-node 420ms 1180ms var(--ease) both;
+    }
+    @keyframes access-node {
+      48% { transform: scale(1.11); }
+    }
     @keyframes access-flow {
       0% { transform: translateX(-110%); }
       35%, 65% { opacity: 1; }
